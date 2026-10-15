@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
     getLayerName,
     MapOrder,
@@ -18,9 +19,13 @@ import {
     defaultRasterTileServerInputValue,
     PartialRasterTileServerInputFields,
 } from '#components/domain/RasterTileServerInput/schema';
+import TileCorsErrorWatcher from '#components/domain/TileCorsErrorWatcher';
 import ListLayout from '#components/ListLayout';
 import NumberInput from '#components/NumberInput';
-import { ProjectOverlayRasterTileServerConfig } from '#generated/types/graphql';
+import {
+    ProjectOverlayRasterTileServerConfig,
+    RasterTileServerNameEnum,
+} from '#generated/types/graphql';
 
 import { PartialOverlayRasterTileConfigInputFields } from './schema';
 
@@ -44,6 +49,8 @@ function OverlayRasterTileConfigInput(props: Props) {
         baseTileServer,
         zoomLevel,
     } = props;
+
+    const [tileServerWarning, setTileServerWarning] = useState<string | undefined>();
 
     const error = getErrorObject(formError);
 
@@ -76,6 +83,7 @@ function OverlayRasterTileConfigInput(props: Props) {
                     disabled={disabled}
                     aoiGeoJsonAssetId={aoiGeoJsonAssetId}
                     withoutPreview
+                    customUrlWarning={tileServerWarning}
                 />
                 <AoiMapPreview
                     baseTileServer={baseTileServer}
@@ -85,6 +93,13 @@ function OverlayRasterTileConfigInput(props: Props) {
                     {!(tileConfigValue instanceof type.errors) && (
                         <RasterTileMapSource
                             tileConfig={tileConfigValue}
+                        />
+                    )}
+                    {value?.tileServer?.name === RasterTileServerNameEnum.Custom && (
+                        <TileCorsErrorWatcher
+                            sourceId={`overlay-raster-source-${value.tileServer.name}`}
+                            tileUrl={value.tileServer.custom?.url}
+                            onChange={setTileServerWarning}
                         />
                     )}
                     <MapOrder

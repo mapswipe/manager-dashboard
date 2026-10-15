@@ -2,6 +2,7 @@ import {
     useCallback,
     useContext,
     useMemo,
+    useState,
 } from 'react';
 import {
     isDefined,
@@ -25,6 +26,7 @@ import { RasterTileServerNameEnum } from '#generated/types/graphql';
 import { RASTER_TILE_SIZE } from '#utils/geo';
 
 import AoiMapPreview from '../AoiMapPreview';
+import TileCorsErrorWatcher from '../TileCorsErrorWatcher';
 import {
     defaultCustomRasterTileServerValue,
     PartialCommonRasterTileServerConfigFields,
@@ -61,6 +63,7 @@ interface Props {
     zoomLevel?: number;
     headerActions?: ContainerProps['headerActions'];
     showZoomRange?: boolean;
+    customUrlWarning?: string;
 }
 
 function RasterTileServerInput(props: Props) {
@@ -79,11 +82,14 @@ function RasterTileServerInput(props: Props) {
         zoomLevel,
         headerActions,
         showZoomRange = false,
+        customUrlWarning,
     } = props;
 
     const error = getErrorObject(formError);
 
     const { raster: rasterTileServerNameOptions } = useContext(TileServerContext);
+    const [tileServerWarning, setTileServerWarning] = useState<string | undefined>();
+    const urlWarning = customUrlWarning ?? tileServerWarning;
 
     const workingRasterTileServerNameOptions = useMemo(
         () => [
@@ -198,6 +204,7 @@ function RasterTileServerInput(props: Props) {
                                     hint="Make sure you have permission. Add a custom tile server URL that uses {x}, {y} (or {-y}) & {z} or {quad_key} as placeholders and that already includes the api key."
                                     value={value.custom?.url}
                                     error={getErrorObject(error?.custom)?.url}
+                                    warning={urlWarning}
                                     onChange={setCustomRasterTileServerFieldValue}
                                     disabled={disabled}
                                 />
@@ -246,7 +253,15 @@ function RasterTileServerInput(props: Props) {
                         withSavedZoomRange={showZoomRange}
                         aoiGeoJsonAssetId={aoiGeoJsonAssetId}
                         zoomLevel={zoomLevel}
-                    />
+                    >
+                        {value?.name === RasterTileServerNameEnum.Custom && (
+                            <TileCorsErrorWatcher
+                                sourceId="base-tile-source"
+                                tileUrl={value.custom?.url}
+                                onChange={setTileServerWarning}
+                            />
+                        )}
+                    </AoiMapPreview>
                 )}
             </ListLayout>
         </Container>

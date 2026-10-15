@@ -8,9 +8,13 @@ import { type } from 'arktype';
 
 import AoiMapPreview from '#components/domain/AoiMapPreview';
 import { type PartialRasterTileServerInputFields } from '#components/domain/RasterTileServerInput/schema';
+import TileCorsErrorWatcher from '#components/domain/TileCorsErrorWatcher';
 import VectorTileMapSource from '#components/domain/VectorTileMapSource';
 import { vectorTileServerNameToTileInputKey } from '#components/domain/VectorTileServerInput/schema';
-import { ProjectOverlayVectorTileServerConfig } from '#generated/types/graphql';
+import {
+    ProjectOverlayVectorTileServerConfig,
+    VectorTileServerNameEnum,
+} from '#generated/types/graphql';
 
 import { PartialOverlayVectorTileConfigInputFields } from '../schema';
 
@@ -20,6 +24,7 @@ interface Props {
     aoiGeometryAssetId?: string;
     vectorTileConfig: PartialOverlayVectorTileConfigInputFields | undefined;
     zoomLevel?: number;
+    onTileServerWarningChange: (warning: string | undefined) => void;
 }
 
 function VectorTilePreview(props: Props) {
@@ -29,6 +34,7 @@ function VectorTilePreview(props: Props) {
         vectorTileConfig,
         aoiGeometryAssetId,
         zoomLevel,
+        onTileServerWarningChange,
     } = props;
 
     const sourceLayer = useMemo(() => {
@@ -63,6 +69,13 @@ function VectorTilePreview(props: Props) {
             {!(vectorTileConfigValue instanceof type.errors) && (
                 <VectorTileMapSource
                     tileConfig={vectorTileConfigValue}
+                />
+            )}
+            {vectorTileConfig?.tileServer?.name === VectorTileServerNameEnum.Custom && (
+                <TileCorsErrorWatcher
+                    sourceId={`overlay-source-${vectorTileConfig.tileServer.name}`}
+                    tileUrl={vectorTileConfig.tileServer.custom?.url}
+                    onChange={onTileServerWarningChange}
                 />
             )}
             <MapOrder
