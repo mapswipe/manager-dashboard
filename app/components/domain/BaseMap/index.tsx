@@ -13,8 +13,8 @@ import { removeNull } from '@togglecorp/toggle-form';
 import { type } from 'arktype';
 
 import {
+    getSavedZoomRange,
     type PartialRasterTileServerInputFields,
-    rasterTileServerNameToTileInputKey,
 } from '#components/domain/RasterTileServerInput/schema';
 import TileServerContext from '#contexts/TileServerContext';
 import { RasterTileServerNameEnum } from '#generated/types/graphql';
@@ -79,9 +79,7 @@ function BaseMap(props: Props) {
 
     const tileUrl = isDefined(name) ? rasterTileServerMapping[name]?.url : undefined;
     const tileCredits = isDefined(name) ? rasterTileServerMapping[name]?.credits : undefined;
-    const zoomRange = isDefined(name) && withSavedZoomRange
-        ? baseTileServer?.[rasterTileServerNameToTileInputKey[name]]
-        : undefined;
+    const zoomRange = withSavedZoomRange ? getSavedZoomRange(baseTileServer) : undefined;
     const minZoom = zoomRange?.minZoom;
     const maxZoom = zoomRange?.maxZoom;
 

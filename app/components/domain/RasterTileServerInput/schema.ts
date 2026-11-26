@@ -38,6 +38,11 @@ export type PartialRasterTileServerInputFields = PartialForm<
 >;
 type RasterTileServerFormSchema = ObjectSchema<PartialRasterTileServerInputFields>;
 
+export function getSavedZoomRange(tileServer: PartialRasterTileServerInputFields | undefined) {
+    const name = tileServer?.name;
+    return isDefined(name) ? tileServer?.[rasterTileServerNameToTileInputKey[name]] : undefined;
+}
+
 type RasterTileServerFormFields = ReturnType<RasterTileServerFormSchema['fields']>;
 
 export type PartialCustomRasterTileServerConfigFields = PartialForm<

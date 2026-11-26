@@ -55,6 +55,11 @@ export function getRasterSourceMinZoom(minZoom: number, maxZoom: number | undefi
     return bound(minZoom, 0, maxZoom ?? MAPLIBRE_SOURCE_MAX_ZOOM);
 }
 
+// NOTE: The view zoom at which the tiles reach the max zoom
+export function getRasterMaxViewZoom(tileSize: number, maxZoom: number | undefined) {
+    return (maxZoom ?? MAPLIBRE_SOURCE_MAX_ZOOM) - Math.log2(MAPLIBRE_TILE_SIZE / tileSize);
+}
+
 export function getRasterTileZoom(
     viewZoom: number,
     tileSize: number,

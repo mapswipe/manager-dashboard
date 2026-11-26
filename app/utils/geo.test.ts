@@ -7,6 +7,7 @@ import {
 import {
     BoundingBox,
     getFitBbox,
+    getRasterMaxViewZoom,
     getRasterSourceMinZoom,
     getRasterTileZoom,
     getTileZoomLabel,
@@ -74,6 +75,20 @@ describe('getRasterSourceMinZoom', () => {
 
     it('caps at 22 without a saved max zoom', () => {
         expect(getRasterSourceMinZoom(23, undefined)).toBe(22);
+    });
+});
+
+describe('getRasterMaxViewZoom', () => {
+    it('is one zoom below the max zoom for 256 px tiles', () => {
+        expect(getRasterMaxViewZoom(256, 19)).toBe(18);
+    });
+
+    it('is the max zoom for 512 px tiles', () => {
+        expect(getRasterMaxViewZoom(512, 19)).toBe(19);
+    });
+
+    it('uses zoom 22 without a max zoom', () => {
+        expect(getRasterMaxViewZoom(256, undefined)).toBe(21);
     });
 });
 

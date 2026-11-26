@@ -3,9 +3,16 @@ import {
     isNotDefined,
 } from '@togglecorp/fujs';
 
-import { type PartialRasterTileServerInputFields } from '#components/domain/RasterTileServerInput/schema';
+import {
+    getSavedZoomRange,
+    type PartialRasterTileServerInputFields,
+} from '#components/domain/RasterTileServerInput/schema';
 import InlineLayout from '#components/InlineLayout';
 import ListLayout from '#components/ListLayout';
+import {
+    getRasterMaxViewZoom,
+    MAPLIBRE_TILE_SIZE,
+} from '#utils/geo';
 
 import BaseMap from '../BaseMap';
 import GeoJsonAssetMapSource from '../GeoJsonAssetMapSource';
@@ -23,7 +30,8 @@ interface Props {
     aoiGeoJsonAssetId: string | undefined;
     defaultBounds?: GeoJSON.Polygon | null;
     // The zoom the AOI is centered at in the "Zoom level" view. Without it,
-    // the map always shows the AOI bounds.
+    // the map always shows the AOI bounds. With withSavedZoomRange, the view
+    // is "Max zoom" instead, at the saved max zoom.
     zoomLevel?: number;
     // Shares the view with other maps; the caller then renders the switch
     zoomViewState?: MapZoomViewState;
@@ -34,13 +42,13 @@ interface Props {
 function AoiMapPreview(props: Props) {
     const {
         baseTileServer,
-        tileSize,
+        tileSize = MAPLIBRE_TILE_SIZE,
         withSavedZoomRange,
         disablePan,
         compact,
         aoiGeoJsonAssetId,
         defaultBounds,
-        zoomLevel,
+        zoomLevel: zoomLevelFromProps,
         zoomViewState: zoomViewStateFromProps,
         children,
     } = props;
@@ -53,6 +61,10 @@ function AoiMapPreview(props: Props) {
         setZoomView,
         clearZoomViewSelection,
     } = zoomViewStateFromProps ?? ownZoomViewState;
+
+    const zoomLevel = withSavedZoomRange
+        ? getRasterMaxViewZoom(tileSize, getSavedZoomRange(baseTileServer)?.maxZoom)
+        : zoomLevelFromProps;
 
     return (
         <ListLayout layout="block">
@@ -81,6 +93,7 @@ function AoiMapPreview(props: Props) {
                     <MapZoomViewSelectInput
                         value={selectedZoomView}
                         onChange={setZoomView}
+                        zoomLevelLabel={withSavedZoomRange ? 'Max zoom' : undefined}
                     />
                 </InlineLayout>
             )}
