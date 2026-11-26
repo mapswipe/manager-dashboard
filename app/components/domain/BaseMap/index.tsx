@@ -38,6 +38,7 @@ const defaultMapOptions: Omit<maplibregl.MapOptions, 'container' | 'style' | 'ch
     boxZoom: false,
     doubleClickZoom: false,
     touchZoomRotate: false,
+    keyboard: false,
     dragRotate: false,
     pitchWithRotate: false,
     touchPitch: false,
