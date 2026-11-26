@@ -6,9 +6,9 @@ import {
     useState,
 } from 'react';
 import {
-    MdAdd,
-    MdRemove,
-} from 'react-icons/md';
+    PiMinus,
+    PiPlus,
+} from 'react-icons/pi';
 import {
     bound,
     isDefined,
@@ -126,7 +126,7 @@ function MapZoomControl(props: Props) {
                             title="Zoom in"
                             aria-label="Zoom in"
                         >
-                            <MdAdd />
+                            <PiPlus />
                         </RawButton>
                         <RawButton
                             name={-1}
@@ -136,7 +136,7 @@ function MapZoomControl(props: Props) {
                             title="Zoom out"
                             aria-label="Zoom out"
                         >
-                            <MdRemove />
+                            <PiMinus />
                         </RawButton>
                     </div>
                 </>
