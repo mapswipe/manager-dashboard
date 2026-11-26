@@ -38,9 +38,22 @@ export type PartialRasterTileServerInputFields = PartialForm<
 >;
 type RasterTileServerFormSchema = ObjectSchema<PartialRasterTileServerInputFields>;
 
-export function getSavedZoomRange(tileServer: PartialRasterTileServerInputFields | undefined) {
+export interface SavedZoomRange {
+    minZoom?: number | null;
+    maxZoom?: number | null;
+}
+
+// NOTE: Takes both form values and query results, which use null
+type TileServerWithZoomRange = { name?: RasterTileServerNameEnum | null }
+    & { [key in TileInputKeys]?: SavedZoomRange | null };
+
+export function getSavedZoomRange(
+    tileServer: TileServerWithZoomRange | undefined | null,
+): SavedZoomRange | undefined {
     const name = tileServer?.name;
-    return isDefined(name) ? tileServer?.[rasterTileServerNameToTileInputKey[name]] : undefined;
+    return isDefined(name)
+        ? tileServer?.[rasterTileServerNameToTileInputKey[name]] ?? undefined
+        : undefined;
 }
 
 type RasterTileServerFormFields = ReturnType<RasterTileServerFormSchema['fields']>;

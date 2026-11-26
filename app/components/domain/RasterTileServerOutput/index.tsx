@@ -11,7 +11,7 @@ import {
 
 import Button from '#components/Button';
 import Container, { ContainerProps } from '#components/Container';
-import { rasterTileServerNameToTileInputKey } from '#components/domain/RasterTileServerInput/schema';
+import { getSavedZoomRange } from '#components/domain/RasterTileServerInput/schema';
 import TextOutput from '#components/TextOutput';
 import TileServerContext from '#contexts/TileServerContext';
 import {
@@ -78,9 +78,7 @@ function RasterTileServerOutput(props: Props) {
         };
     }, [rasterTileServers, value]);
 
-    const zoomRange = withSavedZoomRange
-        ? value[rasterTileServerNameToTileInputKey[value.name]]
-        : undefined;
+    const zoomRange = withSavedZoomRange ? getSavedZoomRange(value) : undefined;
     const minZoom = zoomRange?.minZoom;
     const maxZoom = zoomRange?.maxZoom;
 

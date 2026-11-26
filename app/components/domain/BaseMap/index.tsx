@@ -88,8 +88,8 @@ function BaseMap(props: Props) {
     const tileUrl = isDefined(name) ? rasterTileServerMapping[name]?.url : undefined;
     const tileCredits = isDefined(name) ? rasterTileServerMapping[name]?.credits : undefined;
     const zoomRange = withSavedZoomRange ? getSavedZoomRange(baseTileServer) : undefined;
-    const minZoom = zoomRange?.minZoom;
-    const maxZoom = zoomRange?.maxZoom;
+    const minZoom = zoomRange?.minZoom ?? undefined;
+    const maxZoom = zoomRange?.maxZoom ?? undefined;
 
     const baseTileServerDefined = isDefined(baseTileServer);
 

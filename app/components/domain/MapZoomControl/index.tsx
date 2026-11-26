@@ -24,6 +24,7 @@ import type {
 } from 'maplibre-gl';
 
 import DefaultMapContainer from '#components/DefaultMapContainer';
+import { type SavedZoomRange } from '#components/domain/RasterTileServerInput/schema';
 import RawButton from '#components/RawButton';
 import {
     getRasterTileZoom,
@@ -40,7 +41,7 @@ interface ZoomButtonEventData {
 interface Props {
     compact?: boolean;
     // The zoom range saved on the layer; the label marks its limits
-    savedZoomRange?: { minZoom?: number, maxZoom?: number };
+    savedZoomRange?: SavedZoomRange;
     onZoomButtonClick?: () => void;
     // Shown below the map while it is expanded, e.g. the view switch
     expandedFooter?: React.ReactNode;

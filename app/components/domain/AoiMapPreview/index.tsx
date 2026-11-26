@@ -66,7 +66,7 @@ function AoiMapPreview(props: Props) {
 
     const savedZoomRange = withSavedZoomRange ? getSavedZoomRange(baseTileServer) : undefined;
     const zoomLevel = withSavedZoomRange
-        ? getRasterMaxViewZoom(tileSize, savedZoomRange?.maxZoom)
+        ? getRasterMaxViewZoom(tileSize, savedZoomRange?.maxZoom ?? undefined)
         : zoomLevelFromProps;
 
     const zoomViewSelectInput = isDefined(zoomLevel) ? (
