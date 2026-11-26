@@ -33,7 +33,7 @@ export function getBbox(geoJson: GeoJSON.GeoJSON | undefined): BoundingBox | und
     return [bounds[0], bounds[1], bounds[2], bounds[3]];
 }
 
-// NOTE: maplibre fetches tile zoom = round(map zoom + log2(512 / tileSize)).
+// NOTE: maplibre fetches tile zoom = round(view zoom + log2(512 / tileSize)).
 // Validate maps use 256, the real size of the tile images, as the app's
 // maplibre map does, so both fetch the same imagery for the same view.
 // Other project types keep 512, so the fetched tile zoom equals the map zoom
@@ -55,7 +55,6 @@ export function getRasterSourceMinZoom(minZoom: number, maxZoom: number | undefi
     return bound(minZoom, 0, maxZoom ?? MAPLIBRE_SOURCE_MAX_ZOOM);
 }
 
-// NOTE: maplibre fetches tile zoom = round(map zoom + log2(512 / tileSize))
 export function getRasterTileZoom(
     viewZoom: number,
     tileSize: number,
