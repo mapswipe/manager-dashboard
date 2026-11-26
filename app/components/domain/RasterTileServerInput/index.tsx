@@ -244,7 +244,6 @@ function RasterTileServerInput(props: Props) {
                         // NOTE: See RASTER_TILE_SIZE for why Validate differs
                         tileSize={showZoomRange ? RASTER_TILE_SIZE : undefined}
                         withSavedZoomRange={showZoomRange}
-                        compact
                         aoiGeoJsonAssetId={aoiGeoJsonAssetId}
                         zoomLevel={zoomLevel}
                     />
