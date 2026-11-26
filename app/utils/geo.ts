@@ -47,6 +47,14 @@ export const MAP_MAX_VIEWPORT_ZOOM_LEVEL = 24;
 
 export const MAPLIBRE_TILE_SIZE = 512;
 
+// NOTE: maplibre's default maxzoom for a raster source
+const MAPLIBRE_SOURCE_MAX_ZOOM = 22;
+
+// NOTE: A minzoom above the source's maxzoom makes maplibre fetch no tiles
+export function getRasterSourceMinZoom(minZoom: number, maxZoom: number | undefined) {
+    return bound(minZoom, 0, maxZoom ?? MAPLIBRE_SOURCE_MAX_ZOOM);
+}
+
 // NOTE: maplibre fetches tile zoom = round(map zoom + log2(512 / tileSize))
 export function getRasterTileZoom(
     viewZoom: number,

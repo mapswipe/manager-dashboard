@@ -7,6 +7,7 @@ import {
 import {
     BoundingBox,
     getFitBbox,
+    getRasterSourceMinZoom,
     getRasterTileZoom,
 } from './geo';
 
@@ -58,5 +59,19 @@ describe('getRasterTileZoom', () => {
 
     it('does not go below zoom 0', () => {
         expect(getRasterTileZoom(0, 512, 22)).toBe(0);
+    });
+});
+
+describe('getRasterSourceMinZoom', () => {
+    it('keeps a min zoom within the max zoom', () => {
+        expect(getRasterSourceMinZoom(14, 19)).toBe(14);
+    });
+
+    it('caps at the saved max zoom', () => {
+        expect(getRasterSourceMinZoom(20, 19)).toBe(19);
+    });
+
+    it('caps at 22 without a saved max zoom', () => {
+        expect(getRasterSourceMinZoom(23, undefined)).toBe(22);
     });
 });
