@@ -65,6 +65,7 @@
     --color-scrollbar-foreground: rgba(0, 0, 0, .2);
     --color-scrollbar-background: rgba(0, 0, 0, .01);
     --color-hover-background: rgba(0, 0, 0, 0.03);
+    --color-hover-background-on-dark: rgba(255, 255, 255, .2);
     --color-background-input: var(--color-background-accent-hint);
 
     --color-input-border: rgba(0, 0, 0, 0.1);
