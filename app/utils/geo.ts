@@ -72,29 +72,30 @@ export function getRasterTileZoom(
     );
 }
 
+// NOTE: Marks only the limits the user specified on the layer
 export function getTileZoomLabel(
     tileZoom: number,
-    tileZoomRange?: { min: number, max: number },
+    specifiedTileZoomRange?: { min?: number, max?: number },
 ) {
-    if (isDefined(tileZoomRange)) {
-        if (tileZoom < tileZoomRange.min) {
-            return {
-                label: `z=${tileZoom} (below min zoom)`,
-                title: `No imagery is fetched below zoom ${tileZoomRange.min}`,
-            };
-        }
-        if (tileZoom === tileZoomRange.max) {
-            return {
-                label: `z=${tileZoom} (at max zoom)`,
-                title: `Imagery is shown at its max zoom ${tileZoom} and enlarged above it`,
-            };
-        }
-        if (tileZoom === tileZoomRange.min) {
-            return {
-                label: `z=${tileZoom} (at min zoom)`,
-                title: `Imagery is shown at its min zoom ${tileZoom}`,
-            };
-        }
+    const { min, max } = specifiedTileZoomRange ?? {};
+
+    if (isDefined(min) && tileZoom < min) {
+        return {
+            label: `z=${tileZoom} (below your specified lowest zoom)`,
+            title: `No imagery is fetched below your specified lowest zoom ${min}`,
+        };
+    }
+    if (isDefined(max) && tileZoom === max) {
+        return {
+            label: `z=${tileZoom} (at your specified highest zoom)`,
+            title: `Imagery is shown at your specified highest zoom ${max} and enlarged above it`,
+        };
+    }
+    if (isDefined(min) && tileZoom === min) {
+        return {
+            label: `z=${tileZoom} (at your specified lowest zoom)`,
+            title: `Imagery is shown at your specified lowest zoom ${min}`,
+        };
     }
     return {
         label: `z=${tileZoom}`,

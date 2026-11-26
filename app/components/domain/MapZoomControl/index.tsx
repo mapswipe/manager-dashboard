@@ -39,8 +39,8 @@ interface ZoomButtonEventData {
 
 interface Props {
     compact?: boolean;
-    // Mark the tile zoom against the zoom range saved on the layer
-    withSavedZoomRange?: boolean;
+    // The zoom range saved on the layer; the label marks its limits
+    savedZoomRange?: { minZoom?: number, maxZoom?: number };
     onZoomButtonClick?: () => void;
     // Shown below the map while it is expanded, e.g. the view switch
     expandedFooter?: React.ReactNode;
@@ -50,7 +50,7 @@ interface Props {
 function MapZoomControl(props: Props) {
     const {
         compact,
-        withSavedZoomRange,
+        savedZoomRange,
         onZoomButtonClick,
         expandedFooter,
     } = props;
@@ -139,7 +139,10 @@ function MapZoomControl(props: Props) {
     const tileZoomLabel = mapLoaded
         ? getTileZoomLabel(
             getRasterTileZoom(viewZoom, source.tileSize, source.maxzoom),
-            withSavedZoomRange ? { min: source.minzoom, max: source.maxzoom } : undefined,
+            {
+                min: isDefined(savedZoomRange?.minZoom) ? source.minzoom : undefined,
+                max: isDefined(savedZoomRange?.maxZoom) ? source.maxzoom : undefined,
+            },
         )
         : undefined;
 

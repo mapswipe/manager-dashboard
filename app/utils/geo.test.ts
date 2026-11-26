@@ -95,24 +95,33 @@ describe('getRasterMaxViewZoom', () => {
 describe('getTileZoomLabel', () => {
     const tileZoomRange = { min: 14, max: 19 };
 
-    it('marks a zoom below the min zoom', () => {
-        expect(getTileZoomLabel(13, tileZoomRange).label).toBe('z=13 (below min zoom)');
+    it('marks a zoom below the specified lowest zoom', () => {
+        expect(getTileZoomLabel(13, tileZoomRange).label)
+            .toBe('z=13 (below your specified lowest zoom)');
     });
 
-    it('marks the min zoom', () => {
-        expect(getTileZoomLabel(14, tileZoomRange).label).toBe('z=14 (at min zoom)');
+    it('marks the specified lowest zoom', () => {
+        expect(getTileZoomLabel(14, tileZoomRange).label)
+            .toBe('z=14 (at your specified lowest zoom)');
     });
 
-    it('marks the max zoom', () => {
-        expect(getTileZoomLabel(19, tileZoomRange).label).toBe('z=19 (at max zoom)');
+    it('marks the specified highest zoom', () => {
+        expect(getTileZoomLabel(19, tileZoomRange).label)
+            .toBe('z=19 (at your specified highest zoom)');
     });
 
     it('shows the tile zoom in between', () => {
         expect(getTileZoomLabel(17, tileZoomRange).label).toBe('z=17');
     });
 
-    it('marks the max zoom when it equals the min zoom', () => {
-        expect(getTileZoomLabel(18, { min: 18, max: 18 }).label).toBe('z=18 (at max zoom)');
+    it('marks the highest zoom when it equals the lowest zoom', () => {
+        expect(getTileZoomLabel(18, { min: 18, max: 18 }).label)
+            .toBe('z=18 (at your specified highest zoom)');
+    });
+
+    it('marks only the specified limits', () => {
+        expect(getTileZoomLabel(22, { min: 14 }).label).toBe('z=22');
+        expect(getTileZoomLabel(0, { max: 19 }).label).toBe('z=0');
     });
 
     it('shows only the tile zoom without a zoom range', () => {
