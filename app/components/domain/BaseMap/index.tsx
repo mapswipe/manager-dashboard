@@ -76,6 +76,11 @@ function BaseMap(props: Props) {
     const custom = name === RasterTileServerNameEnum.Custom
         ? baseTileServer?.custom
         : undefined;
+    // NOTE: Callers often pass a new object on every render; a new map style
+    // rebuilds the map and resets its view
+    const customDefined = isDefined(custom);
+    const customUrl = custom?.url;
+    const customCredits = custom?.credits;
 
     const tileUrl = isDefined(name) ? rasterTileServerMapping[name]?.url : undefined;
     const tileCredits = isDefined(name) ? rasterTileServerMapping[name]?.credits : undefined;
@@ -95,13 +100,13 @@ function BaseMap(props: Props) {
         }
 
         if (name === RasterTileServerNameEnum.Custom) {
-            if (isNotDefined(custom)) {
+            if (!customDefined) {
                 return undefined;
             }
 
             return {
-                url: custom.url,
-                credits: custom.credits,
+                url: customUrl,
+                credits: customCredits,
                 minzoom: minZoom,
                 maxzoom: maxZoom,
             };
@@ -113,7 +118,17 @@ function BaseMap(props: Props) {
             minzoom: minZoom,
             maxzoom: maxZoom,
         };
-    }, [baseTileServerDefined, custom, maxZoom, minZoom, name, tileCredits, tileUrl]);
+    }, [
+        baseTileServerDefined,
+        customDefined,
+        customUrl,
+        customCredits,
+        maxZoom,
+        minZoom,
+        name,
+        tileCredits,
+        tileUrl,
+    ]);
 
     const mapStyle = useMemo(() => {
         if (typeof mapInfo === 'string') {
