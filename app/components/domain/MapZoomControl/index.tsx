@@ -15,7 +15,10 @@ import {
     isNotDefined,
 } from '@togglecorp/fujs';
 import { MapChildContext } from '@togglecorp/re-map';
-import type { RasterTileSource } from 'maplibre-gl';
+import type {
+    MapLibreEvent,
+    RasterTileSource,
+} from 'maplibre-gl';
 
 import RawButton from '#components/RawButton';
 import { getRasterTileZoom } from '#utils/geo';
@@ -39,6 +42,11 @@ function getTileZoomLabel(tileZoom: number, tileMinZoom: number, tileMaxZoom: nu
         label: `Zoom ${tileZoom}`,
         title: `Imagery tiles are fetched at zoom ${tileZoom}`,
     };
+}
+
+// NOTE: maplibre copies easeTo's eventData onto the events the ease fires
+interface ZoomButtonEventData {
+    fromZoomButton?: boolean;
 }
 
 interface Props {
@@ -69,11 +77,19 @@ function MapZoomControl(props: Props) {
             setViewZoom(map.getZoom());
         };
 
+        const handleMoveStart = (e: MapLibreEvent & ZoomButtonEventData) => {
+            if (!e.fromZoomButton) {
+                targetViewZoomRef.current = undefined;
+            }
+        };
+
         handleZoom();
         map.on('zoom', handleZoom);
+        map.on('movestart', handleMoveStart);
 
         return () => {
             map.off('zoom', handleZoom);
+            map.off('movestart', handleMoveStart);
         };
     }, [map]);
 
@@ -89,7 +105,8 @@ function MapZoomControl(props: Props) {
         const nextViewZoom = bound(baseViewZoom + step, map.getMinZoom(), map.getMaxZoom());
 
         targetViewZoomRef.current = nextViewZoom;
-        map.easeTo({ zoom: nextViewZoom });
+        const eventData: ZoomButtonEventData = { fromZoomButton: true };
+        map.easeTo({ zoom: nextViewZoom }, eventData);
     }, [map]);
 
     const mapLoaded = isDefined(map) && isDefined(source) && isDefined(viewZoom);
