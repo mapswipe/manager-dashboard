@@ -1,9 +1,9 @@
-import { useState } from 'react';
 import { isNotDefined } from '@togglecorp/fujs';
 import { removeNull } from '@togglecorp/toggle-form';
 
 import AoiMapPreview from '#components/domain/AoiMapPreview';
-import MapZoomViewSelectInput, { MapZoomViewType } from '#components/domain/MapZoomViewSelectInput';
+import MapZoomViewSelectInput from '#components/domain/MapZoomViewSelectInput';
+import useMapZoomView from '#components/domain/MapZoomViewSelectInput/useMapZoomView';
 import RasterTileServerOutput from '#components/domain/RasterTileServerOutput';
 import InlineLayout from '#components/InlineLayout';
 import ListLayout from '#components/ListLayout';
@@ -20,7 +20,7 @@ function CompareDetails(props: Props) {
         data,
         defaultBounds,
     } = props;
-    const [zoomView, setZoomView] = useState<MapZoomViewType>('aoiBounds');
+    const zoomViewState = useMapZoomView();
 
     if (isNotDefined(data)) {
         return null;
@@ -40,7 +40,7 @@ function CompareDetails(props: Props) {
                     aoiGeoJsonAssetId={data.aoiGeometry}
                     defaultBounds={defaultBounds}
                     zoomLevel={tileZ}
-                    zoomView={zoomView}
+                    zoomViewState={zoomViewState}
                 />
                 <RasterTileServerOutput
                     value={data.tileServerProperty}
@@ -55,7 +55,7 @@ function CompareDetails(props: Props) {
                     aoiGeoJsonAssetId={data.aoiGeometry}
                     defaultBounds={defaultBounds}
                     zoomLevel={tileZ}
-                    zoomView={zoomView}
+                    zoomViewState={zoomViewState}
                 />
                 <RasterTileServerOutput
                     value={data.tileServerBProperty}
@@ -67,8 +67,8 @@ function CompareDetails(props: Props) {
             <ListLayout layout="grid">
                 <InlineLayout withCenteredContent>
                     <MapZoomViewSelectInput
-                        value={zoomView}
-                        onChange={setZoomView}
+                        value={zoomViewState.selectedZoomView}
+                        onChange={zoomViewState.setZoomView}
                     />
                 </InlineLayout>
                 <div />

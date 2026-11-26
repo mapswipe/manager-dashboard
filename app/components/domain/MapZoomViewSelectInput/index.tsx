@@ -23,8 +23,8 @@ const options: MapZoomViewOption[] = [
 ];
 
 interface Props {
-    value: MapZoomViewType;
-    onChange: React.Dispatch<React.SetStateAction<MapZoomViewType>>;
+    value: MapZoomViewType | undefined;
+    onChange: (value: MapZoomViewType) => void;
 }
 
 function MapZoomViewSelectInput(props: Props) {

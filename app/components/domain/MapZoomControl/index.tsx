@@ -38,6 +38,7 @@ interface Props {
     compact?: boolean;
     // Mark the tile zoom against the zoom range saved on the layer
     withSavedZoomRange?: boolean;
+    onZoomButtonClick?: () => void;
 }
 
 // NOTE: Must be rendered as a child of BaseMap to read the map
@@ -45,6 +46,7 @@ function MapZoomControl(props: Props) {
     const {
         compact,
         withSavedZoomRange,
+        onZoomButtonClick,
     } = props;
 
     const { map, mapStyle } = useContext(MapChildContext);
@@ -97,7 +99,8 @@ function MapZoomControl(props: Props) {
         targetViewZoomRef.current = nextViewZoom;
         const eventData: ZoomButtonEventData = { fromZoomButton: true };
         map.easeTo({ zoom: nextViewZoom }, eventData);
-    }, [map]);
+        onZoomButtonClick?.();
+    }, [map, onZoomButtonClick]);
 
     const mapLoaded = isDefined(map) && isDefined(source) && isDefined(viewZoom);
 

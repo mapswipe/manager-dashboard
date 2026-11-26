@@ -96,6 +96,8 @@ interface Props {
     // Fit only when the map, the bounds or the zoom change, keeping the view
     // when the map resizes
     fitOnce?: boolean;
+    // With fitOnce, a change fits again
+    fitKey?: number;
 }
 
 function GeoJsonMapSource(props: Props) {
@@ -110,6 +112,7 @@ function GeoJsonMapSource(props: Props) {
         fit = 'default',
         fitPaddingRatio,
         fitOnce,
+        fitKey,
     } = props;
 
     const { map } = useContext(MapChildContext);
@@ -202,7 +205,7 @@ function GeoJsonMapSource(props: Props) {
                 duration: 0,
             });
         }
-    }, [fitOnce, map, zoomLevel, center, fitBounds, fitPadding]);
+    }, [fitOnce, fitKey, map, zoomLevel, center, fitBounds, fitPadding]);
 
     return (
         <>

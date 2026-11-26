@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
     isDefined,
     isNotDefined,
@@ -11,7 +10,8 @@ import ListLayout from '#components/ListLayout';
 import BaseMap from '../BaseMap';
 import GeoJsonAssetMapSource from '../GeoJsonAssetMapSource';
 import MapZoomControl from '../MapZoomControl';
-import MapZoomViewSelectInput, { type MapZoomViewType } from '../MapZoomViewSelectInput';
+import MapZoomViewSelectInput from '../MapZoomViewSelectInput';
+import useMapZoomView, { type MapZoomViewState } from '../MapZoomViewSelectInput/useMapZoomView';
 
 interface Props {
     baseTileServer: PartialRasterTileServerInputFields | undefined;
@@ -26,7 +26,7 @@ interface Props {
     // the map always shows the AOI bounds.
     zoomLevel?: number;
     // Shares the view with other maps; the caller then renders the switch
-    zoomView?: MapZoomViewType;
+    zoomViewState?: MapZoomViewState;
     // Extra map sources and layers, drawn below the AOI outline
     children?: React.ReactNode;
 }
@@ -41,12 +41,18 @@ function AoiMapPreview(props: Props) {
         aoiGeoJsonAssetId,
         defaultBounds,
         zoomLevel,
-        zoomView: zoomViewFromProps,
+        zoomViewState: zoomViewStateFromProps,
         children,
     } = props;
 
-    const [ownZoomView, setOwnZoomView] = useState<MapZoomViewType>('aoiBounds');
-    const zoomView = zoomViewFromProps ?? ownZoomView;
+    const ownZoomViewState = useMapZoomView();
+    const {
+        zoomView,
+        selectedZoomView,
+        fitKey,
+        setZoomView,
+        clearZoomViewSelection,
+    } = zoomViewStateFromProps ?? ownZoomViewState;
 
     return (
         <ListLayout layout="block">
@@ -59,6 +65,7 @@ function AoiMapPreview(props: Props) {
                 <MapZoomControl
                     compact={compact}
                     withSavedZoomRange={withSavedZoomRange}
+                    onZoomButtonClick={clearZoomViewSelection}
                 />
                 {children}
                 <GeoJsonAssetMapSource
@@ -66,13 +73,14 @@ function AoiMapPreview(props: Props) {
                     defaultBounds={defaultBounds}
                     zoomLevel={zoomView === 'zoomLevel' ? zoomLevel : undefined}
                     withPadding={zoomView === 'aoiBounds'}
+                    fitKey={fitKey}
                 />
             </BaseMap>
-            {isDefined(zoomLevel) && isNotDefined(zoomViewFromProps) && (
+            {isDefined(zoomLevel) && isNotDefined(zoomViewStateFromProps) && (
                 <InlineLayout withCenteredContent>
                     <MapZoomViewSelectInput
-                        value={ownZoomView}
-                        onChange={setOwnZoomView}
+                        value={selectedZoomView}
+                        onChange={setZoomView}
                     />
                 </InlineLayout>
             )}

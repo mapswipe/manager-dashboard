@@ -31,6 +31,8 @@ interface Props {
     zoomLevel?: number;
     withPadding?: boolean;
     defaultBounds?: GeoJSON.Polygon | null;
+    // A change fits the map to the AOI again
+    fitKey?: number;
 }
 
 function GeoJsonAssetMapSource(props: Props) {
@@ -39,6 +41,7 @@ function GeoJsonAssetMapSource(props: Props) {
         zoomLevel,
         withPadding,
         defaultBounds,
+        fitKey,
     } = props;
 
     const [geoJson, setGeoJson] = useState<object | undefined>();
@@ -96,6 +99,7 @@ function GeoJsonAssetMapSource(props: Props) {
             layerKey={layerKey}
             withPadding={withPadding}
             fitOnce
+            fitKey={fitKey}
         />
     );
 }
