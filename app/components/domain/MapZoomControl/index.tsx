@@ -21,28 +21,12 @@ import type {
 } from 'maplibre-gl';
 
 import RawButton from '#components/RawButton';
-import { getRasterTileZoom } from '#utils/geo';
+import {
+    getRasterTileZoom,
+    getTileZoomLabel,
+} from '#utils/geo';
 
 import styles from './styles.module.css';
-
-function getTileZoomLabel(tileZoom: number, tileMinZoom: number, tileMaxZoom: number) {
-    if (tileZoom < tileMinZoom) {
-        return {
-            label: `Below min zoom ${tileMinZoom}`,
-            title: `No imagery is fetched below zoom ${tileMinZoom}`,
-        };
-    }
-    if (tileZoom === tileMaxZoom) {
-        return {
-            label: `Zoom ${tileZoom} · Max zoom`,
-            title: `Imagery is shown at its max zoom ${tileZoom}`,
-        };
-    }
-    return {
-        label: `Zoom ${tileZoom}`,
-        title: `Imagery tiles are fetched at zoom ${tileZoom}`,
-    };
-}
 
 // NOTE: maplibre copies easeTo's eventData onto the events the ease fires
 interface ZoomButtonEventData {

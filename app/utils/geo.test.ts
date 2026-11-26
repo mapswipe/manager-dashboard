@@ -9,6 +9,7 @@ import {
     getFitBbox,
     getRasterSourceMinZoom,
     getRasterTileZoom,
+    getTileZoomLabel,
 } from './geo';
 
 describe('getFitBbox', () => {
@@ -73,5 +74,19 @@ describe('getRasterSourceMinZoom', () => {
 
     it('caps at 22 without a saved max zoom', () => {
         expect(getRasterSourceMinZoom(23, undefined)).toBe(22);
+    });
+});
+
+describe('getTileZoomLabel', () => {
+    it('shows the min zoom below it', () => {
+        expect(getTileZoomLabel(13, 14, 19).label).toBe('Below min zoom 14');
+    });
+
+    it('marks the max zoom', () => {
+        expect(getTileZoomLabel(19, 14, 19).label).toBe('Zoom 19 · Max zoom');
+    });
+
+    it('shows the tile zoom in between', () => {
+        expect(getTileZoomLabel(17, 14, 19).label).toBe('Zoom 17');
     });
 });

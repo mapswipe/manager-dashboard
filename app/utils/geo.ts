@@ -68,6 +68,25 @@ export function getRasterTileZoom(
     );
 }
 
+export function getTileZoomLabel(tileZoom: number, tileMinZoom: number, tileMaxZoom: number) {
+    if (tileZoom < tileMinZoom) {
+        return {
+            label: `Below min zoom ${tileMinZoom}`,
+            title: `No imagery is fetched below zoom ${tileMinZoom}`,
+        };
+    }
+    if (tileZoom === tileMaxZoom) {
+        return {
+            label: `Zoom ${tileZoom} · Max zoom`,
+            title: `Imagery is shown at its max zoom ${tileZoom}`,
+        };
+    }
+    return {
+        label: `Zoom ${tileZoom}`,
+        title: `Imagery tiles are fetched at zoom ${tileZoom}`,
+    };
+}
+
 // NOTE: A point or a very small feature is shown with this much ground around
 // it, enough context for satellite imagery
 const MIN_FIT_SIZE_IN_METERS = 20;
