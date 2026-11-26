@@ -95,6 +95,7 @@ function GeoJsonAssetMapSource(props: Props) {
             sourceKey={sourceKey}
             layerKey={layerKey}
             withPadding={withPadding}
+            fitOnce
         />
     );
 }
