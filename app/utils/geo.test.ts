@@ -59,7 +59,7 @@ describe('getRasterTileZoom', () => {
     });
 
     it('does not go below zoom 0', () => {
-        expect(getRasterTileZoom(0, 512, 22)).toBe(0);
+        expect(getRasterTileZoom(0, 1024, 22)).toBe(0);
     });
 });
 
