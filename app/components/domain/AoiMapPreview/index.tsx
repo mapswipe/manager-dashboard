@@ -66,6 +66,14 @@ function AoiMapPreview(props: Props) {
         ? getRasterMaxViewZoom(tileSize, getSavedZoomRange(baseTileServer)?.maxZoom)
         : zoomLevelFromProps;
 
+    const zoomViewSelectInput = isDefined(zoomLevel) ? (
+        <MapZoomViewSelectInput
+            value={selectedZoomView}
+            onChange={setZoomView}
+            zoomLevelLabel={withSavedZoomRange ? 'Max zoom' : undefined}
+        />
+    ) : undefined;
+
     return (
         <ListLayout layout="block">
             <BaseMap
@@ -78,6 +86,7 @@ function AoiMapPreview(props: Props) {
                     compact={compact}
                     withSavedZoomRange={withSavedZoomRange}
                     onZoomButtonClick={clearZoomViewSelection}
+                    expandedFooter={zoomViewSelectInput}
                 />
                 {children}
                 <GeoJsonAssetMapSource
@@ -88,13 +97,9 @@ function AoiMapPreview(props: Props) {
                     fitKey={fitKey}
                 />
             </BaseMap>
-            {isDefined(zoomLevel) && isNotDefined(zoomViewStateFromProps) && (
+            {isDefined(zoomViewSelectInput) && isNotDefined(zoomViewStateFromProps) && (
                 <InlineLayout withCenteredContent>
-                    <MapZoomViewSelectInput
-                        value={selectedZoomView}
-                        onChange={setZoomView}
-                        zoomLevelLabel={withSavedZoomRange ? 'Max zoom' : undefined}
-                    />
+                    {zoomViewSelectInput}
                 </InlineLayout>
             )}
         </ListLayout>

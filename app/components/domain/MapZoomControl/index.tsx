@@ -6,10 +6,13 @@ import {
     useState,
 } from 'react';
 import {
+    PiCornersIn,
+    PiCornersOut,
     PiMinus,
     PiPlus,
 } from 'react-icons/pi';
 import {
+    _cs,
     bound,
     isDefined,
     isNotDefined,
@@ -39,6 +42,8 @@ interface Props {
     // Mark the tile zoom against the zoom range saved on the layer
     withSavedZoomRange?: boolean;
     onZoomButtonClick?: () => void;
+    // Shown below the map while it is expanded, e.g. the view switch
+    expandedFooter?: React.ReactNode;
 }
 
 // NOTE: Must be rendered as a child of BaseMap to read the map
@@ -47,6 +52,7 @@ function MapZoomControl(props: Props) {
         compact,
         withSavedZoomRange,
         onZoomButtonClick,
+        expandedFooter,
     } = props;
 
     const { map, mapStyle } = useContext(MapChildContext);
@@ -55,6 +61,7 @@ function MapZoomControl(props: Props) {
         : map?.getSource<RasterTileSource>('base-tile-source');
 
     const [viewZoom, setViewZoom] = useState<number | undefined>();
+    const [expanded, setExpanded] = useState(false);
 
     // NOTE: So that quick clicks step from the target zoom, not mid-animation
     const targetViewZoomRef = useRef<number | undefined>();
@@ -102,6 +109,28 @@ function MapZoomControl(props: Props) {
         onZoomButtonClick?.();
     }, [map, onZoomButtonClick]);
 
+    const handleExpandClick = useCallback(() => {
+        setExpanded((prevExpanded) => !prevExpanded);
+    }, []);
+
+    useEffect(() => {
+        if (!expanded) {
+            return undefined;
+        }
+
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                setExpanded(false);
+            }
+        };
+
+        document.addEventListener('keydown', handleKeyDown);
+
+        return () => {
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [expanded]);
+
     const mapLoaded = isDefined(map) && isDefined(source) && isDefined(viewZoom);
 
     const atMinViewZoom = mapLoaded && viewZoom <= map.getMinZoom();
@@ -115,41 +144,75 @@ function MapZoomControl(props: Props) {
         : undefined;
 
     return (
-        <div className={styles.mapZoomControl}>
-            <DefaultMapContainer compact={compact} />
-            {isDefined(tileZoomLabel) && (
-                <>
-                    <div
-                        className={styles.zoomLabel}
-                        title={tileZoomLabel.title}
-                    >
-                        {tileZoomLabel.label}
-                    </div>
-                    <div className={styles.zoomButtons}>
-                        <RawButton
-                            name={1}
-                            className={styles.button}
-                            onClick={handleZoomClick}
-                            disabled={atMaxViewZoom}
-                            title="Zoom in"
-                            aria-label="Zoom in"
-                        >
-                            <PiPlus />
-                        </RawButton>
-                        <RawButton
-                            name={-1}
-                            className={styles.button}
-                            onClick={handleZoomClick}
-                            disabled={atMinViewZoom}
-                            title="Zoom out"
-                            aria-label="Zoom out"
-                        >
-                            <PiMinus />
-                        </RawButton>
-                    </div>
-                </>
+        <>
+            {expanded && (
+                <RawButton
+                    name={undefined}
+                    className={styles.backdrop}
+                    onClick={handleExpandClick}
+                    tabIndex={-1}
+                    aria-label="Collapse map"
+                />
             )}
-        </div>
+            <div className={_cs(styles.mapZoomControl, expanded && styles.expanded)}>
+                <div className={styles.mapArea}>
+                    <DefaultMapContainer
+                        className={styles.mapContainer}
+                        compact={compact}
+                    />
+                    {isDefined(tileZoomLabel) && (
+                        <>
+                            <div
+                                className={styles.zoomLabel}
+                                title={tileZoomLabel.title}
+                            >
+                                {tileZoomLabel.label}
+                            </div>
+                            <div className={styles.controls}>
+                                <div className={styles.controlGroup}>
+                                    <RawButton
+                                        name={1}
+                                        className={styles.button}
+                                        onClick={handleZoomClick}
+                                        disabled={atMaxViewZoom}
+                                        title="Zoom in"
+                                        aria-label="Zoom in"
+                                    >
+                                        <PiPlus />
+                                    </RawButton>
+                                    <RawButton
+                                        name={-1}
+                                        className={styles.button}
+                                        onClick={handleZoomClick}
+                                        disabled={atMinViewZoom}
+                                        title="Zoom out"
+                                        aria-label="Zoom out"
+                                    >
+                                        <PiMinus />
+                                    </RawButton>
+                                </div>
+                                <div className={styles.controlGroup}>
+                                    <RawButton
+                                        name={undefined}
+                                        className={styles.button}
+                                        onClick={handleExpandClick}
+                                        title={expanded ? 'Collapse map' : 'Expand map'}
+                                        aria-label={expanded ? 'Collapse map' : 'Expand map'}
+                                    >
+                                        {expanded ? <PiCornersIn /> : <PiCornersOut />}
+                                    </RawButton>
+                                </div>
+                            </div>
+                        </>
+                    )}
+                </div>
+                {expanded && isDefined(expandedFooter) && (
+                    <div className={styles.footer}>
+                        {expandedFooter}
+                    </div>
+                )}
+            </div>
+        </>
     );
 }
 
