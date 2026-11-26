@@ -81,6 +81,7 @@ function AoiMapPreview(props: Props) {
                 tileSize={tileSize}
                 withSavedZoomRange={withSavedZoomRange}
                 disablePan={disablePan}
+                withAttribution
             >
                 <MapZoomControl
                     compact={compact}

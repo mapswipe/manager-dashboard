@@ -50,6 +50,8 @@ interface Props {
     // NOTE: See RASTER_TILE_SIZE for when to use 256 instead of 512
     tileSize?: number;
     disablePan?: boolean;
+    // Show the tile server credits on the map
+    withAttribution?: boolean;
     // Limit tiles to the zoom range saved on the layer, as the app does for
     // Validate. Without it, tiles are fetched at the map zoom, as the app does
     // for the other project types.
@@ -62,6 +64,7 @@ function BaseMap(props: Props) {
         children,
         tileSize = MAPLIBRE_TILE_SIZE,
         disablePan,
+        withAttribution,
         withSavedZoomRange,
     } = props;
 
@@ -174,10 +177,11 @@ function BaseMap(props: Props) {
         return spec;
     }, [mapInfo, tileSize]);
 
-    const mapOptions = useMemo(() => ({
+    const mapOptions = useMemo((): typeof defaultMapOptions => ({
         ...defaultMapOptions,
         dragPan: !disablePan,
-    }), [disablePan]);
+        attributionControl: withAttribution ? { compact: false } : false,
+    }), [disablePan, withAttribution]);
 
     const mapKey = useMemo(() => (
         // FIXME(frozenhelium): map key is added here
