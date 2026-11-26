@@ -67,21 +67,32 @@ export function getRasterTileZoom(
     );
 }
 
-export function getTileZoomLabel(tileZoom: number, tileMinZoom: number, tileMaxZoom: number) {
-    if (tileZoom < tileMinZoom) {
-        return {
-            label: `Below min zoom ${tileMinZoom}`,
-            title: `No imagery is fetched below zoom ${tileMinZoom}`,
-        };
-    }
-    if (tileZoom === tileMaxZoom) {
-        return {
-            label: `Zoom ${tileZoom} · Max zoom`,
-            title: `Imagery is shown at its max zoom ${tileZoom}`,
-        };
+export function getTileZoomLabel(
+    tileZoom: number,
+    tileZoomRange?: { min: number, max: number },
+) {
+    if (isDefined(tileZoomRange)) {
+        if (tileZoom < tileZoomRange.min) {
+            return {
+                label: `z=${tileZoom} (below min zoom)`,
+                title: `No imagery is fetched below zoom ${tileZoomRange.min}`,
+            };
+        }
+        if (tileZoom === tileZoomRange.max) {
+            return {
+                label: `z=${tileZoom} (at max zoom)`,
+                title: `Imagery is shown at its max zoom ${tileZoom} and enlarged above it`,
+            };
+        }
+        if (tileZoom === tileZoomRange.min) {
+            return {
+                label: `z=${tileZoom} (at min zoom)`,
+                title: `Imagery is shown at its min zoom ${tileZoom}`,
+            };
+        }
     }
     return {
-        label: `Zoom ${tileZoom}`,
+        label: `z=${tileZoom}`,
         title: `Imagery tiles are fetched at zoom ${tileZoom}`,
     };
 }

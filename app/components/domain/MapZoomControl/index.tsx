@@ -101,8 +101,7 @@ function MapZoomControl(props: Props) {
     const tileZoomLabel = mapLoaded
         ? getTileZoomLabel(
             getRasterTileZoom(viewZoom, source.tileSize, source.maxzoom),
-            source.minzoom,
-            source.maxzoom,
+            { min: source.minzoom, max: source.maxzoom },
         )
         : undefined;
 
