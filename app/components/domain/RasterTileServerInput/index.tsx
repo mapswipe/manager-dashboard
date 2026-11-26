@@ -245,21 +245,21 @@ function RasterTileServerInput(props: Props) {
                             <ListLayout layout="grid">
                                 <NumberInput
                                     name="minZoom"
-                                    label="Min zoom"
+                                    label="Lowest imagery zoom"
                                     value={value[fieldName]?.minZoom}
                                     onChange={setZoomRangeFieldValue}
                                     disabled={disabled}
                                     error={getErrorObject(error?.[fieldName])?.minZoom}
-                                    hint="Minimum zoom level supported by the imagery server. Leave empty to use the map library default."
+                                    hint="No imagery is shown below this zoom. Leave empty if the server covers all zooms."
                                 />
                                 <NumberInput
                                     name="maxZoom"
-                                    label="Max zoom"
+                                    label="Highest imagery zoom"
                                     value={value[fieldName]?.maxZoom}
                                     onChange={setZoomRangeFieldValue}
                                     disabled={disabled}
                                     error={getErrorObject(error?.[fieldName])?.maxZoom}
-                                    hint="Maximum zoom level supported by the imagery server. Leave empty to use the map library default."
+                                    hint="Above this zoom, tiles are enlarged. Too high: blank tiles. Too low: blurry imagery. Check sharpness in the preview."
                                 />
                             </ListLayout>
                         )}

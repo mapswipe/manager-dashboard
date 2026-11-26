@@ -120,7 +120,7 @@ function RasterTileServerOutput(props: Props) {
             */}
             {withSavedZoomRange && (
                 <TextOutput
-                    label="Supported zoom"
+                    label="Imagery zoom"
                     value={(isDefined(minZoom) || isDefined(maxZoom))
                         ? `${formatNumber(minZoom) ?? '--'} to ${formatNumber(maxZoom) ?? '--'}`
                         : undefined}
