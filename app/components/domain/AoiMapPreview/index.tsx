@@ -21,6 +21,7 @@ import MapZoomViewSelectInput from '../MapZoomViewSelectInput';
 import useMapZoomView, { type MapZoomViewState } from '../MapZoomViewSelectInput/useMapZoomView';
 
 interface Props {
+    className?: string;
     baseTileServer: PartialRasterTileServerInputFields | undefined;
     // NOTE: See RASTER_TILE_SIZE for when to use 256 instead of 512
     tileSize?: number;
@@ -41,6 +42,7 @@ interface Props {
 
 function AoiMapPreview(props: Props) {
     const {
+        className,
         baseTileServer,
         tileSize = MAPLIBRE_TILE_SIZE,
         withSavedZoomRange,
@@ -76,7 +78,10 @@ function AoiMapPreview(props: Props) {
     ) : undefined;
 
     return (
-        <ListLayout layout="block">
+        <ListLayout
+            className={className}
+            layout="block"
+        >
             <BaseMap
                 baseTileServer={baseTileServer}
                 tileSize={tileSize}
