@@ -1,5 +1,3 @@
-import { useState } from 'react';
-import { isDefined } from '@togglecorp/fujs';
 import {
     getLayerName,
     MapOrder,
@@ -13,17 +11,13 @@ import {
 } from '@togglecorp/toggle-form';
 import { type } from 'arktype';
 
-import DefaultMapContainer from '#components/DefaultMapContainer';
-import BaseMap from '#components/domain/BaseMap';
-import GeoJsonAssetMapSource from '#components/domain/GeoJsonAssetMapSource';
-import MapZoomViewSelectInput, { MapZoomViewType } from '#components/domain/MapZoomViewSelectInput';
+import AoiMapPreview from '#components/domain/AoiMapPreview';
 import RasterTileMapSource from '#components/domain/RasterTileMapSource';
 import RasterTileServerInput from '#components/domain/RasterTileServerInput';
 import {
     defaultRasterTileServerInputValue,
     PartialRasterTileServerInputFields,
 } from '#components/domain/RasterTileServerInput/schema';
-import InlineLayout from '#components/InlineLayout';
 import ListLayout from '#components/ListLayout';
 import NumberInput from '#components/NumberInput';
 import { ProjectOverlayRasterTileServerConfig } from '#generated/types/graphql';
@@ -50,8 +44,6 @@ function OverlayRasterTileConfigInput(props: Props) {
         baseTileServer,
         zoomLevel,
     } = props;
-
-    const [zoomView, setZoomView] = useState<MapZoomViewType>('aoiBounds');
 
     const error = getErrorObject(formError);
 
@@ -85,39 +77,27 @@ function OverlayRasterTileConfigInput(props: Props) {
                     aoiGeoJsonAssetId={aoiGeoJsonAssetId}
                     withoutPreview
                 />
-                <ListLayout layout="block">
-                    <BaseMap baseTileServer={baseTileServer}>
-                        <DefaultMapContainer />
-                        <GeoJsonAssetMapSource
-                            geoJsonAssetId={aoiGeoJsonAssetId}
-                            zoomLevel={zoomView === 'zoomLevel' ? zoomLevel : undefined}
-                            withPadding={zoomView === 'aoiBounds'}
+                <AoiMapPreview
+                    baseTileServer={baseTileServer}
+                    aoiGeoJsonAssetId={aoiGeoJsonAssetId}
+                    zoomLevel={zoomLevel}
+                >
+                    {!(tileConfigValue instanceof type.errors) && (
+                        <RasterTileMapSource
+                            tileConfig={tileConfigValue}
                         />
-                        {!(tileConfigValue instanceof type.errors) && (
-                            <RasterTileMapSource
-                                tileConfig={tileConfigValue}
-                            />
-                        )}
-                        <MapOrder
-                            ordering={[
-                                getLayerName('base-tile-source', 'base-tile-layer', true),
-                                getLayerName(
-                                    `overlay-raster-source-${value?.tileServer?.name}`,
-                                    `overlay-raster-layer-${value?.tileServer?.name}`,
-                                    true,
-                                ),
-                            ]}
-                        />
-                    </BaseMap>
-                    {isDefined(zoomLevel) && (
-                        <InlineLayout withCenteredContent>
-                            <MapZoomViewSelectInput
-                                value={zoomView}
-                                onChange={setZoomView}
-                            />
-                        </InlineLayout>
                     )}
-                </ListLayout>
+                    <MapOrder
+                        ordering={[
+                            getLayerName('base-tile-source', 'base-tile-layer', true),
+                            getLayerName(
+                                `overlay-raster-source-${value?.tileServer?.name}`,
+                                `overlay-raster-layer-${value?.tileServer?.name}`,
+                                true,
+                            ),
+                        ]}
+                    />
+                </AoiMapPreview>
             </ListLayout>
         </>
     );

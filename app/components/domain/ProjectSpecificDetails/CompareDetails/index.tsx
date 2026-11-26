@@ -2,9 +2,7 @@ import { useState } from 'react';
 import { isNotDefined } from '@togglecorp/fujs';
 import { removeNull } from '@togglecorp/toggle-form';
 
-import DefaultMapContainer from '#components/DefaultMapContainer';
-import BaseMap from '#components/domain/BaseMap';
-import GeoJsonAssetMapSource from '#components/domain/GeoJsonAssetMapSource';
+import AoiMapPreview from '#components/domain/AoiMapPreview';
 import MapZoomViewSelectInput, { MapZoomViewType } from '#components/domain/MapZoomViewSelectInput';
 import RasterTileServerOutput from '#components/domain/RasterTileServerOutput';
 import InlineLayout from '#components/InlineLayout';
@@ -36,15 +34,14 @@ function CompareDetails(props: Props) {
                 value={data.zoomLevel}
             />
             <ListLayout layout="grid">
-                <BaseMap baseTileServer={removeNull(data.tileServerProperty)}>
-                    <DefaultMapContainer compact />
-                    <GeoJsonAssetMapSource
-                        geoJsonAssetId={data.aoiGeometry}
-                        zoomLevel={zoomView === 'zoomLevel' ? tileZ : undefined}
-                        withPadding={zoomView === 'aoiBounds'}
-                        defaultBounds={defaultBounds}
-                    />
-                </BaseMap>
+                <AoiMapPreview
+                    baseTileServer={removeNull(data.tileServerProperty)}
+                    compact
+                    aoiGeoJsonAssetId={data.aoiGeometry}
+                    defaultBounds={defaultBounds}
+                    zoomLevel={tileZ}
+                    zoomView={zoomView}
+                />
                 <RasterTileServerOutput
                     value={data.tileServerProperty}
                     withPadding
@@ -52,15 +49,14 @@ function CompareDetails(props: Props) {
                 />
             </ListLayout>
             <ListLayout layout="grid">
-                <BaseMap baseTileServer={removeNull(data.tileServerBProperty)}>
-                    <DefaultMapContainer compact />
-                    <GeoJsonAssetMapSource
-                        geoJsonAssetId={data.aoiGeometry}
-                        zoomLevel={zoomView === 'zoomLevel' ? tileZ : undefined}
-                        withPadding={zoomView === 'aoiBounds'}
-                        defaultBounds={defaultBounds}
-                    />
-                </BaseMap>
+                <AoiMapPreview
+                    baseTileServer={removeNull(data.tileServerBProperty)}
+                    compact
+                    aoiGeoJsonAssetId={data.aoiGeometry}
+                    defaultBounds={defaultBounds}
+                    zoomLevel={tileZ}
+                    zoomView={zoomView}
+                />
                 <RasterTileServerOutput
                     value={data.tileServerBProperty}
                     heading="Tile Server B"

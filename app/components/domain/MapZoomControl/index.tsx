@@ -20,6 +20,7 @@ import type {
     RasterTileSource,
 } from 'maplibre-gl';
 
+import DefaultMapContainer from '#components/DefaultMapContainer';
 import RawButton from '#components/RawButton';
 import {
     getRasterTileZoom,
@@ -34,12 +35,17 @@ interface ZoomButtonEventData {
 }
 
 interface Props {
-    children: React.ReactNode;
+    compact?: boolean;
+    // Mark the tile zoom against the zoom range saved on the layer
+    withSavedZoomRange?: boolean;
 }
 
 // NOTE: Must be rendered as a child of BaseMap to read the map
 function MapZoomControl(props: Props) {
-    const { children } = props;
+    const {
+        compact,
+        withSavedZoomRange,
+    } = props;
 
     const { map, mapStyle } = useContext(MapChildContext);
     const source = isNotDefined(mapStyle)
@@ -101,13 +107,13 @@ function MapZoomControl(props: Props) {
     const tileZoomLabel = mapLoaded
         ? getTileZoomLabel(
             getRasterTileZoom(viewZoom, source.tileSize, source.maxzoom),
-            { min: source.minzoom, max: source.maxzoom },
+            withSavedZoomRange ? { min: source.minzoom, max: source.maxzoom } : undefined,
         )
         : undefined;
 
     return (
         <div className={styles.mapZoomControl}>
-            {children}
+            <DefaultMapContainer compact={compact} />
             {isDefined(tileZoomLabel) && (
                 <>
                     <div

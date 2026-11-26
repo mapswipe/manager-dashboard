@@ -2,7 +2,6 @@ import {
     useCallback,
     useContext,
     useMemo,
-    useState,
 } from 'react';
 import {
     isDefined,
@@ -17,23 +16,15 @@ import {
 } from '@togglecorp/toggle-form';
 
 import Container, { type ContainerProps } from '#components/Container';
-import DefaultMapContainer from '#components/DefaultMapContainer';
-import InlineLayout from '#components/InlineLayout';
 import ListLayout from '#components/ListLayout';
 import NumberInput from '#components/NumberInput';
 import RadioInput from '#components/RadioInput';
 import TextInput from '#components/TextInput';
 import TileServerContext from '#contexts/TileServerContext';
 import { RasterTileServerNameEnum } from '#generated/types/graphql';
-import {
-    getRasterMaxViewZoom,
-    RASTER_TILE_SIZE,
-} from '#utils/geo';
+import { RASTER_TILE_SIZE } from '#utils/geo';
 
-import BaseMap from '../BaseMap';
-import GeoJsonAssetMapSource from '../GeoJsonAssetMapSource';
-import MapZoomControl from '../MapZoomControl';
-import MapZoomViewSelectInput, { MapZoomViewType } from '../MapZoomViewSelectInput';
+import AoiMapPreview from '../AoiMapPreview';
 import {
     defaultCustomRasterTileServerValue,
     PartialCommonRasterTileServerConfigFields,
@@ -72,9 +63,6 @@ interface Props {
     showZoomRange?: boolean;
 }
 
-// NOTE: maplibre's raster source max zoom when none is given
-const MAPLIBRE_DEFAULT_MAX_ZOOM = 22;
-
 function RasterTileServerInput(props: Props) {
     const {
         label = 'Tile Server',
@@ -96,9 +84,6 @@ function RasterTileServerInput(props: Props) {
     const error = getErrorObject(formError);
 
     const { raster: rasterTileServerNameOptions } = useContext(TileServerContext);
-    const [zoomView, setZoomView] = useState<MapZoomViewType>(
-        showZoomRange ? 'zoomLevel' : 'aoiBounds',
-    );
 
     const workingRasterTileServerNameOptions = useMemo(
         () => [
@@ -111,17 +96,6 @@ function RasterTileServerInput(props: Props) {
     const fieldName = (isDefined(value)
         && isDefined(value.name)
     ) ? rasterTileServerNameToTileInputKey[value.name] : 'custom';
-
-    const zoomRange = isDefined(value?.name) ? value[fieldName] : undefined;
-
-    // NOTE: With a zoom range, the preview opens at the max zoom of the imagery,
-    // and the zoom buttons let users zoom out from it
-    const previewZoomLevel = showZoomRange
-        ? getRasterMaxViewZoom(
-            RASTER_TILE_SIZE,
-            zoomRange?.maxZoom ?? MAPLIBRE_DEFAULT_MAX_ZOOM,
-        )
-        : zoomLevel;
 
     const setCommonRasterTileServerFieldValue = useFormObject<
         Exclude<TileInputKeys, 'custom'>,
@@ -265,33 +239,15 @@ function RasterTileServerInput(props: Props) {
                         )}
                 </ListLayout>
                 {!withoutPreview && isDefined(aoiGeoJsonAssetId) && (
-                    <ListLayout layout="block">
-                        <BaseMap
-                            baseTileServer={value}
-                            // NOTE: See RASTER_TILE_SIZE for why Validate differs
-                            tileSize={showZoomRange ? RASTER_TILE_SIZE : undefined}
-                            withSavedZoomRange={showZoomRange}
-                        >
-                            {showZoomRange ? (
-                                <MapZoomControl>
-                                    <DefaultMapContainer compact />
-                                </MapZoomControl>
-                            ) : <DefaultMapContainer compact />}
-                            <GeoJsonAssetMapSource
-                                geoJsonAssetId={aoiGeoJsonAssetId}
-                                zoomLevel={zoomView === 'zoomLevel' ? previewZoomLevel : undefined}
-                                withPadding={zoomView === 'aoiBounds'}
-                            />
-                        </BaseMap>
-                        {isDefined(previewZoomLevel) && (
-                            <InlineLayout withCenteredContent>
-                                <MapZoomViewSelectInput
-                                    value={zoomView}
-                                    onChange={setZoomView}
-                                />
-                            </InlineLayout>
-                        )}
-                    </ListLayout>
+                    <AoiMapPreview
+                        baseTileServer={value}
+                        // NOTE: See RASTER_TILE_SIZE for why Validate differs
+                        tileSize={showZoomRange ? RASTER_TILE_SIZE : undefined}
+                        withSavedZoomRange={showZoomRange}
+                        compact
+                        aoiGeoJsonAssetId={aoiGeoJsonAssetId}
+                        zoomLevel={zoomLevel}
+                    />
                 )}
             </ListLayout>
         </Container>
