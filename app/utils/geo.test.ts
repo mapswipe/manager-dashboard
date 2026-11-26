@@ -7,7 +7,6 @@ import {
 import {
     BoundingBox,
     getFitBbox,
-    getRasterMaxViewZoom,
     getRasterTileZoom,
 } from './geo';
 
@@ -59,16 +58,5 @@ describe('getRasterTileZoom', () => {
 
     it('does not go below zoom 0', () => {
         expect(getRasterTileZoom(0, 512, 22)).toBe(0);
-    });
-});
-
-describe('getRasterMaxViewZoom', () => {
-    it('is one zoom below the max zoom for 256 px tiles', () => {
-        expect(getRasterMaxViewZoom(256, 19)).toBe(18);
-        expect(getRasterTileZoom(18, 256, 19)).toBe(19);
-    });
-
-    it('is the max zoom for 512 px tiles', () => {
-        expect(getRasterMaxViewZoom(512, 19)).toBe(19);
     });
 });

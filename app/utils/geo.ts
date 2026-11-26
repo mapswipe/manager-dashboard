@@ -60,11 +60,6 @@ export function getRasterTileZoom(
     );
 }
 
-// NOTE: The view zoom at which the tiles reach their max zoom
-export function getRasterMaxViewZoom(tileSize: number, tileMaxZoom: number) {
-    return tileMaxZoom - Math.log2(MAPLIBRE_TILE_SIZE / tileSize);
-}
-
 // NOTE: A point or a very small feature is shown with this much ground around
 // it, enough context for satellite imagery
 const MIN_FIT_SIZE_IN_METERS = 20;

@@ -18,10 +18,7 @@ import { MapChildContext } from '@togglecorp/re-map';
 import type { RasterTileSource } from 'maplibre-gl';
 
 import RawButton from '#components/RawButton';
-import {
-    getRasterMaxViewZoom,
-    getRasterTileZoom,
-} from '#utils/geo';
+import { getRasterTileZoom } from '#utils/geo';
 
 import styles from './styles.module.css';
 
@@ -79,24 +76,6 @@ function MapZoomControl(props: Props) {
             map.off('zoom', handleZoom);
         };
     }, [map]);
-
-    // NOTE: Caps every zoom input, keyboard included, at the imagery's max zoom
-    useEffect(() => {
-        if (isNotDefined(map) || isNotDefined(source)) {
-            return undefined;
-        }
-
-        const prevMaxViewZoom = map.getMaxZoom();
-        map.setMaxZoom(bound(
-            getRasterMaxViewZoom(source.tileSize, source.maxzoom),
-            map.getMinZoom(),
-            prevMaxViewZoom,
-        ));
-
-        return () => {
-            map.setMaxZoom(prevMaxViewZoom);
-        };
-    }, [map, source]);
 
     const handleZoomClick = useCallback((step: number) => {
         if (isNotDefined(map)) {
