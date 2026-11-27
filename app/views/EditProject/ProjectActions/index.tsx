@@ -180,8 +180,8 @@ function ProjectActions(props: Props) {
                     Finish
                 </Button>
             )}
-            {(status === ProjectStatusEnum.ReadyToProcess
-                || status === ProjectStatusEnum.Processed
+            {/* NOTE: A project being processed cannot be discarded until processing ends */}
+            {(status === ProjectStatusEnum.Processed
                 || status === ProjectStatusEnum.Draft
                 || status === ProjectStatusEnum.ProcessingFailed
             ) && (
