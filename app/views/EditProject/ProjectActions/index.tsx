@@ -268,7 +268,7 @@ function ProjectActions(props: Props) {
                         || newStatus === ProjectStatusEnum.Finished
                     ) && (
                         <p>
-                            NOTE: This action is irreversable!
+                            NOTE: This action is irreversible!
                         </p>
                     )}
                 </Modal>
