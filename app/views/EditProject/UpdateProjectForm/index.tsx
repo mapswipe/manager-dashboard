@@ -353,7 +353,7 @@ function UpdateProjectForm(props: Props) {
                     const projectTypeKey = projectTypeToKeyMap[projectData.project.projectType];
 
                     setError({
-                        ...transformErrors,
+                        ...transformedErrors,
                         projectTypeSpecifics: {
                             [projectTypeKey]: transformedErrors.projectTypeSpecifics,
                         },
