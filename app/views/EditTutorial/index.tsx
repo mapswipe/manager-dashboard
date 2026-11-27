@@ -30,6 +30,7 @@ import {
 import { type } from 'arktype';
 import { ulid } from 'ulid';
 
+import SmartLink from '#base/components/SmartLink';
 import Button from '#components/Button';
 import Container from '#components/Container';
 import DocsLink from '#components/DocsLink';
@@ -765,6 +766,20 @@ function NewTutorial() {
                         <Container
                             spacing="sm"
                         >
+                            <TextOutput
+                                label="Project"
+                                value={(
+                                    <SmartLink
+                                        route="editProject"
+                                        attrs={{ id: projectDetailResponse.project.id }}
+                                        withLinkIcon
+                                        withoutPadding
+                                        spacing="xs"
+                                    >
+                                        {projectDetailResponse.project.name}
+                                    </SmartLink>
+                                )}
+                            />
                             <TextOutput
                                 label="Instruction"
                                 value={projectDetailResponse.project.projectInstruction}
