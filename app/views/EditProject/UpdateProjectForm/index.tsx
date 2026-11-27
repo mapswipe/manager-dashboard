@@ -369,7 +369,7 @@ function UpdateProjectForm(props: Props) {
                 'Project updated successfully!',
                 { variant: 'success' },
             );
-            setPristine(false);
+            setPristine(true);
         } catch (apolloError) {
             alertCombinedError(apolloError, alert);
         }
