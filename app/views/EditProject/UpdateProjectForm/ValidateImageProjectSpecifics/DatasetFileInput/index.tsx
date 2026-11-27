@@ -15,6 +15,7 @@ import { ulid } from 'ulid';
 
 import Button from '#components/Button';
 import Container from '#components/Container';
+import DocsLink from '#components/DocsLink';
 import FileInput from '#components/FileInput';
 import InlineLayout from '#components/InlineLayout';
 import ListLayout from '#components/ListLayout';
@@ -30,6 +31,10 @@ import {
     readFileAsText,
     stringifyId,
 } from '#utils/common';
+import {
+    COCO_SAMPLE_URL,
+    EXAMPLE_SCRIPTS_DOCS_URL,
+} from '#utils/docs';
 import {
     CocoCategoryType,
     CocoType,
@@ -185,8 +190,20 @@ function DatasetFileInput(props: Props) {
         }).filter(isDefined);
     }, [selectedCategory, selectedDataset]);
 
+    const headerDescription = (
+        <>
+            Add images using a COCO dataset file. See the
+            {' '}
+            <DocsLink href={COCO_SAMPLE_URL}>sample COCO file</DocsLink>
+            , or generate one from Google Drive or Dropbox with the
+            {' '}
+            <DocsLink href={EXAMPLE_SCRIPTS_DOCS_URL}>example scripts</DocsLink>
+            .
+        </>
+    );
+
     return (
-        <Container headerDescription="Add images using a dataset file">
+        <Container headerDescription={headerDescription}>
             <FileInput
                 inputId={inputId}
                 name={undefined}
