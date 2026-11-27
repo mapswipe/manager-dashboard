@@ -32,7 +32,7 @@ interface Props {
     defaultBounds?: GeoJSON.Polygon | null;
     // The zoom the AOI is centered at in the "Zoom level" view. Without it,
     // the map always shows the AOI bounds. With withSavedZoomRange, the view
-    // is "Max zoom" instead, at the saved max zoom.
+    // is "Highest zoom" instead, at the saved highest zoom.
     zoomLevel?: number;
     // Shares the view with other maps; the caller then renders the switch
     zoomViewState?: MapZoomViewState;
@@ -73,7 +73,7 @@ function AoiMapPreview(props: Props) {
         <MapZoomViewSelectInput
             value={selectedZoomView}
             onChange={setZoomView}
-            zoomLevelLabel={withSavedZoomRange ? 'Max zoom' : undefined}
+            zoomLevelLabel={withSavedZoomRange ? 'Highest zoom' : undefined}
         />
     ) : undefined;
 
