@@ -95,6 +95,7 @@ query TutorialsList($filters: TutorialFilter, $order: TutorialOrder, $pagination
             project {
                 id
                 clientId
+                name
                 projectType
                 projectInstruction
                 lookFor
