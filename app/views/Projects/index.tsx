@@ -1,4 +1,7 @@
-import { useContext } from 'react';
+import {
+    useCallback,
+    useContext,
+} from 'react';
 import {
     PiFlag,
     PiLock,
@@ -25,6 +28,7 @@ import TeamSelectInput from '#components/selections/TeamSelectInput';
 import UserSelectInput from '#components/selections/UserSelectInput';
 import TextInput from '#components/TextInput';
 import EnumsContext from '#contexts/EnumsContext';
+import UserContext from '#contexts/UserContext';
 import {
     Ordering,
     ProjectFilter,
@@ -36,6 +40,7 @@ import useListManagement, {
     IsNullFilter,
     ListFilter,
 } from '#hooks/useListManagement';
+import useOptions from '#hooks/useOptions';
 import {
     defaultPagePerItemOptions,
     formatNumber,
@@ -253,6 +258,21 @@ function Projects() {
         },
     });
 
+    const { user } = useContext(UserContext);
+    const [, setUserOptions] = useOptions('user');
+
+    const myProjectsOnly = isDefined(user) && rawFilters.createdBy === user.id;
+
+    const handleMyProjectsOnlyChange = useCallback((checked: boolean | undefined) => {
+        if (checked && isDefined(user)) {
+            // NOTE: The created by select shows a user only once it is an option
+            setUserOptions([{ id: user.id, displayName: user.displayName }]);
+            setFilterField(user.id, 'createdBy');
+        } else {
+            setFilterField(undefined, 'createdBy');
+        }
+    }, [user, setUserOptions, setFilterField]);
+
     const totalItems = projectsResponse?.projects.results.length ?? 0;
 
     const {
@@ -291,6 +311,12 @@ function Projects() {
                         placeholder="Everyone"
                         value={rawFilters.createdBy}
                         onChange={setFilterField}
+                    />
+                    <Checkbox
+                        name="myProjectsOnly"
+                        label="Only my projects"
+                        onChange={handleMyProjectsOnlyChange}
+                        value={myProjectsOnly}
                     />
                     {/* NOTE: search by region is already included in search by title (name)
                     <TextInput
