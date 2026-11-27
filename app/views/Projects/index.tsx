@@ -153,6 +153,15 @@ query ProjectsList($filters: ProjectFilter, $order: ProjectOrder, $pagination: O
             requiredResults
             numberOfContributorUsers
             lastContributionDate
+            numberOfResults
+            progressStatus
+            statusMessage
+            websiteUrl
+            modifiedAt
+            modifiedBy {
+                id
+                displayName
+            }
             image {
                 id
                 file {
