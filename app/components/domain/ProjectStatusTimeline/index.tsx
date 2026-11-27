@@ -239,6 +239,7 @@ function ProjectStatusTimeline(props: Props) {
                     statusTense={getStatusTense(PublishingFailed)}
                     label={projectStatusDetails[PublishingFailed].label}
                     description={projectStatusDetails[PublishingFailed].description}
+                    errored
                 />
             )}
             <StatusItem
