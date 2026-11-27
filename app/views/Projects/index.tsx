@@ -236,7 +236,7 @@ function Projects() {
                 requestingOrganizationId: { exact: filters.organization },
                 region: filters.region,
                 isFeatured: { exact: filters.isFeatured },
-                isPrivate: { exact: filters.isFeatured },
+                isPrivate: { exact: filters.isPrivate },
                 teamId: { exact: filters.team },
                 oldId: { isNull: !filters.showOldProjects },
                 createdById: { exact: filters.createdBy },
