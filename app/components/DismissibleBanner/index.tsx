@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import {
+    useCallback,
+    useState,
+} from 'react';
 import { PiX } from 'react-icons/pi';
 import { _cs } from '@togglecorp/fujs';
 
@@ -34,10 +37,10 @@ function DismissibleBanner(props: Props) {
 
     const expired = !!expiryDate && new Date() > expiryDate;
 
-    const handleDismiss = () => {
+    const handleDismiss = useCallback(() => {
         setDismissed(true);
         setToStorage(getBannerStorageKey(storageKey), true);
-    };
+    }, [storageKey]);
 
     if (dismissed || expired) {
         return null;

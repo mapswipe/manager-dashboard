@@ -684,56 +684,47 @@ const exportOptions: {
         documentationUrl: `${MAPSWIPE_DATA_DOCUMENTATION_URL}/aggregated_results/`,
     },
     {
-        key:
-        'exportAggregatedResultsWithGeometry',
+        key: 'exportAggregatedResultsWithGeometry',
         label: 'Aggregated results (with geometry)',
         documentationUrl: `${MAPSWIPE_DATA_DOCUMENTATION_URL}/aggregated_results_with_geometry/`,
     },
     {
-        key:
-        'exportAreaOfInterest',
+        key: 'exportAreaOfInterest',
         label: 'Area of interest',
         documentationUrl: `${MAPSWIPE_DATA_DOCUMENTATION_URL}/area_of_interest/`,
     },
     {
-        key:
-         'exportGroups',
+        key: 'exportGroups',
         label: 'Groups',
         documentationUrl: `${MAPSWIPE_DATA_DOCUMENTATION_URL}/groups/`,
     },
     {
-        key:
-        'exportHistory',
+        key: 'exportHistory',
         label: 'History',
         documentationUrl: `${MAPSWIPE_DATA_DOCUMENTATION_URL}/history/`,
     },
     {
-        key:
-        'exportResults',
+        key: 'exportResults',
         label: 'Results',
         documentationUrl: `${MAPSWIPE_DATA_DOCUMENTATION_URL}/results/`,
     },
     {
-        key:
-        'exportTasks',
+        key: 'exportTasks',
         label: 'Tasks',
         documentationUrl: `${MAPSWIPE_DATA_DOCUMENTATION_URL}/tasks/`,
     },
     {
-        key:
-         'exportUsers',
+        key: 'exportUsers',
         label: 'Users',
         documentationUrl: `${MAPSWIPE_DATA_DOCUMENTATION_URL}/users/`,
     },
     {
-        key:
-        'exportHotTaskingManagerGeometries',
+        key: 'exportHotTaskingManagerGeometries',
         label: 'HOT Tasking Manager geometries',
         documentationUrl: `${MAPSWIPE_DATA_DOCUMENTATION_URL}/hot_tm/`,
     },
     {
-        key:
-        'exportModerateToHighAgreementYesMaybeGeometries',
+        key: 'exportModerateToHighAgreementYesMaybeGeometries',
         label: 'Moderate to high agreement (yes/maybe) geometries',
         documentationUrl: `${MAPSWIPE_DATA_DOCUMENTATION_URL}/yes_maybe/`,
     },

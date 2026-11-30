@@ -1,4 +1,8 @@
 import {
+    useCallback,
+    useMemo,
+} from 'react';
+import {
     PiDownloadSimple,
     PiFileArchive,
     PiFileCsv,
@@ -156,15 +160,21 @@ interface Props {
 function ProjectExportsList(props: Props) {
     const { project } = props;
 
-    const availableExports = getAvailableExports(project);
+    const availableExports = useMemo(
+        () => getAvailableExports(project),
+        [project],
+    );
+
+    const exportRendererParams = useCallback(
+        (_: string, item: ExportItem): ExportListItemProps => ({
+            item,
+        }),
+        [],
+    );
 
     if (availableExports.length === 0) {
         return null;
     }
-
-    const exportRendererParams = (_: string, item: ExportItem): ExportListItemProps => ({
-        item,
-    });
 
     return (
         <Container

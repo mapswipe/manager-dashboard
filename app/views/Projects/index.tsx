@@ -44,6 +44,7 @@ import {
     labelSelector,
     removeEmptyList,
 } from '#utils/common';
+import { PROJECT_EXPORT_ASSET_FRAGMENT } from '#utils/query';
 
 import ProjectListItem from './ProjectListItem';
 
@@ -115,6 +116,7 @@ query ProjectsFilterEnums {
 `;
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const PROJECT_LIST_QUERY = gql`
+${PROJECT_EXPORT_ASSET_FRAGMENT}
 query ProjectsList($filters: ProjectFilter, $order: ProjectOrder, $pagination: OffsetPaginationInput) {
     projects(pagination: $pagination, order: $order, filters: $filters, includeAll: true) {
         totalCount
@@ -173,95 +175,34 @@ query ProjectsList($filters: ProjectFilter, $order: ProjectOrder, $pagination: O
                 name
             }
             exportAggregatedResultsWithGeometry {
-                id
-                fileSize
-                file {
-                    name
-                    url
-                }
-                mimetype
+                ...ProjectExportAssetFields
             }
             exportAggregatedResults {
-                id
-                fileSize
-                file {
-                    name
-                    url
-                }
-                mimetype
+                ...ProjectExportAssetFields
             }
             exportAreaOfInterest {
-                id
-                fileSize
-                file {
-                    name
-                    url
-                }
-                mimetype
+                ...ProjectExportAssetFields
             }
             exportGroups {
-                id
-                fileSize
-                file {
-                    name
-                    url
-                }
-                mimetype
+                ...ProjectExportAssetFields
             }
             exportHistory {
-                id
-                fileSize
-                file {
-                    name
-                    url
-                }
-                mimetype
-                modifiedAt
+                ...ProjectExportAssetFields
             }
             exportResults {
-                id
-                fileSize
-                file {
-                    name
-                    url
-                }
-                mimetype
+                ...ProjectExportAssetFields
             }
             exportTasks {
-                id
-                fileSize
-                file {
-                    name
-                    url
-                }
-                mimetype
+                ...ProjectExportAssetFields
             }
             exportUsers {
-                id
-                file {
-                    url
-                    name
-                }
-                mimetype
-                fileSize
+                ...ProjectExportAssetFields
             }
             exportHotTaskingManagerGeometries {
-                id
-                file {
-                    url
-                    name
-                }
-                mimetype
-                fileSize
+                ...ProjectExportAssetFields
             }
             exportModerateToHighAgreementYesMaybeGeometries {
-                id
-                file {
-                    url
-                    name
-                }
-                mimetype
-                fileSize
+                ...ProjectExportAssetFields
             }
         }
         pageInfo {
