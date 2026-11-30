@@ -227,7 +227,10 @@ function Projects() {
                 [sort.key]: sort.ordering,
             }) : undefined,
             filters: {
-                name: filters.name,
+                AND: isDefined(filters.name) ? {
+                    name: filters.name,
+                    OR: { firebaseId: { exact: filters.name } },
+                } : undefined,
                 projectType: { inList: removeEmptyList(filters.projectType) },
                 status: { inList: removeEmptyList(filters.status) },
                 requestingOrganizationId: { exact: filters.organization },
@@ -270,7 +273,7 @@ function Projects() {
                         icons={<PiMagnifyingGlass />}
                         value={rawFilters.name}
                         onChange={setFilterField}
-                        placeholder="Search by title"
+                        placeholder="Search by title or Firebase ID"
                     />
                     <UserSelectInput
                         name="createdBy"
