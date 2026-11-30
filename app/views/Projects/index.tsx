@@ -15,6 +15,7 @@ import Button from '#components/Button';
 import Checkbox from '#components/Checkbox';
 import Checklist from '#components/Checklist';
 import Container from '#components/Container';
+import DismissibleBanner from '#components/DismissibleBanner';
 import OrderingInput from '#components/domain/OrderingInput';
 import SortByInput, { SortByOption } from '#components/domain/SortByInput';
 import PageLayout from '#components/PageLayout';
@@ -43,6 +44,7 @@ import {
     labelSelector,
     removeEmptyList,
 } from '#utils/common';
+import { PROJECT_EXPORT_ASSET_FRAGMENT } from '#utils/query';
 
 import ProjectListItem from './ProjectListItem';
 
@@ -114,6 +116,7 @@ query ProjectsFilterEnums {
 `;
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const PROJECT_LIST_QUERY = gql`
+${PROJECT_EXPORT_ASSET_FRAGMENT}
 query ProjectsList($filters: ProjectFilter, $order: ProjectOrder, $pagination: OffsetPaginationInput) {
     projects(pagination: $pagination, order: $order, filters: $filters, includeAll: true) {
         totalCount
@@ -171,6 +174,36 @@ query ProjectsList($filters: ProjectFilter, $order: ProjectOrder, $pagination: O
                 id
                 name
             }
+            exportAggregatedResultsWithGeometry {
+                ...ProjectExportAssetFields
+            }
+            exportAggregatedResults {
+                ...ProjectExportAssetFields
+            }
+            exportAreaOfInterest {
+                ...ProjectExportAssetFields
+            }
+            exportGroups {
+                ...ProjectExportAssetFields
+            }
+            exportHistory {
+                ...ProjectExportAssetFields
+            }
+            exportResults {
+                ...ProjectExportAssetFields
+            }
+            exportTasks {
+                ...ProjectExportAssetFields
+            }
+            exportUsers {
+                ...ProjectExportAssetFields
+            }
+            exportHotTaskingManagerGeometries {
+                ...ProjectExportAssetFields
+            }
+            exportModerateToHighAgreementYesMaybeGeometries {
+                ...ProjectExportAssetFields
+            }
         }
         pageInfo {
             limit
@@ -179,6 +212,9 @@ query ProjectsList($filters: ProjectFilter, $order: ProjectOrder, $pagination: O
     }
 }
 `;
+
+// NOTE: the exports banner is hidden for everyone after this date
+const EXPORTS_BANNER_EXPIRY_DATE = new Date('2026-12-31T23:59:59');
 
 function Projects() {
     const {
@@ -402,6 +438,16 @@ function Projects() {
                     />
                 )}
             >
+                <DismissibleBanner
+                    storageKey="projects-exports"
+                    expiryDate={EXPORTS_BANNER_EXPIRY_DATE}
+                >
+                    Project data is now available to download. Open
+                    {' '}
+                    <strong>Show details &amp; exports</strong>
+                    {' '}
+                    on any project to see all files.
+                </DismissibleBanner>
                 {!pending && filteredProjectList.map((project) => (
                     <ProjectListItem
                         key={project.id}

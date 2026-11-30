@@ -227,6 +227,18 @@ fragment OperationInfoFields on OperationInfo {
 }
 `;
 
+export const PROJECT_EXPORT_ASSET_FRAGMENT = gql`
+fragment ProjectExportAssetFields on ProjectAssetType {
+    id
+    fileSize
+    mimetype
+    file {
+        name
+        url
+    }
+}
+`;
+
 export const PROJECT_DETAILS_FRAGMENT = gql`
 ${PROJECT_TYPE_SPECIFIC_FRAGMENT}
 fragment ProjectDetailFields on ProjectType {
