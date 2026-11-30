@@ -3,7 +3,10 @@ import {
     useContext,
     useState,
 } from 'react';
-import { isDefined } from '@togglecorp/fujs';
+import {
+    isDefined,
+    isFalsyString,
+} from '@togglecorp/fujs';
 import {
     EntriesAsList,
     getErrorObject,
@@ -28,7 +31,10 @@ import {
     labelSelector,
 } from '#utils/common';
 
-import { PartialValidateObjectSourceInputFields } from './schema';
+import {
+    defaultObjectSourceInputFormValue,
+    PartialValidateObjectSourceInputFields,
+} from './schema';
 import TestAoiObjectsButton from './TestAoiObjectsButton';
 import TestObjectGeojsonUrlButton from './TestObjectGeojsonUrlButton';
 import TestTaskingManagerProjectButton from './TestTaskingManagerProjectButton';
@@ -95,7 +101,13 @@ function ObjectSourceInput(props: Props) {
         }
         setFieldValue(newSourceType, 'sourceType');
         setFieldValue(undefined, 'aoiGeometry');
-    }, [sourceType, setFieldValue]);
+
+        const usesOhsomeFilter = newSourceType === AoiGeojsonFile
+            || newSourceType === TaskingManager;
+        if (usesOhsomeFilter && isFalsyString(value?.ohsomeFilter)) {
+            setFieldValue(defaultObjectSourceInputFormValue.ohsomeFilter, 'ohsomeFilter');
+        }
+    }, [sourceType, setFieldValue, value?.ohsomeFilter, AoiGeojsonFile, TaskingManager]);
 
     // NOTE: The tested AOI no longer applies once its source changes
     const handleTestedSourceChange = useCallback((
