@@ -1,6 +1,7 @@
 import {
     ComponentProps,
     useContext,
+    useEffect,
     useMemo,
 } from 'react';
 import { pointToTileFraction } from '@mapbox/tilebelt';
@@ -92,6 +93,11 @@ interface Props {
     // fitting the bounds, as the app fits a Validate feature; takes precedence
     // over withPadding and also grows small features to the minimum fit size
     fitPaddingRatio?: number;
+    // Fit only when the map, the bounds or the zoom change, keeping the view
+    // when the map resizes
+    fitOnce?: boolean;
+    // With fitOnce, a change fits again
+    fitKey?: number;
 }
 
 function GeoJsonMapSource(props: Props) {
@@ -105,6 +111,8 @@ function GeoJsonMapSource(props: Props) {
         overrideBounds,
         fit = 'default',
         fitPaddingRatio,
+        fitOnce,
+        fitKey,
     } = props;
 
     const { map } = useContext(MapChildContext);
@@ -180,6 +188,25 @@ function GeoJsonMapSource(props: Props) {
         return [centerX, centerY];
     }, [bounds]);
 
+    // NOTE: MapBounds makes re-map refit the bounds on every resize
+    useEffect(() => {
+        if (!fitOnce || isNotDefined(map)) {
+            return;
+        }
+
+        if (isDefined(zoomLevel) && isDefined(center)) {
+            map.jumpTo({
+                center,
+                zoom: zoomLevel,
+            });
+        } else if (isDefined(fitBounds)) {
+            map.fitBounds(fitBounds, {
+                padding: fitPadding,
+                duration: 0,
+            });
+        }
+    }, [fitOnce, fitKey, map, zoomLevel, center, fitBounds, fitPadding]);
+
     return (
         <>
             {isDefined(geoJson) && (
@@ -196,14 +223,14 @@ function GeoJsonMapSource(props: Props) {
                     />
                 </MapSource>
             )}
-            {isNotDefined(zoomLevel) && isDefined(fitBounds) && (
+            {!fitOnce && isNotDefined(zoomLevel) && isDefined(fitBounds) && (
                 <MapBounds
                     bounds={fitBounds}
                     duration={0}
                     padding={fitPadding}
                 />
             )}
-            {isDefined(zoomLevel) && isDefined(center) && (
+            {!fitOnce && isDefined(zoomLevel) && isDefined(center) && (
                 <MapCenter
                     center={center}
                     centerOptions={{

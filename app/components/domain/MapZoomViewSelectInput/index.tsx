@@ -1,3 +1,5 @@
+import { useMemo } from 'react';
+
 import SegmentInput from '#components/SegmentInput';
 import {
     keySelector,
@@ -11,27 +13,29 @@ type MapZoomViewOption = {
     label: string;
 };
 
-const options: MapZoomViewOption[] = [
-    {
-        key: 'zoomLevel',
-        label: 'Zoom level',
-    },
-    {
-        key: 'aoiBounds',
-        label: 'AOI bounds',
-    },
-];
-
 interface Props {
-    value: MapZoomViewType;
-    onChange: React.Dispatch<React.SetStateAction<MapZoomViewType>>;
+    value: MapZoomViewType | undefined;
+    onChange: (value: MapZoomViewType) => void;
+    zoomLevelLabel?: string;
 }
 
 function MapZoomViewSelectInput(props: Props) {
     const {
         value,
         onChange,
+        zoomLevelLabel = 'Zoom level',
     } = props;
+
+    const options = useMemo((): MapZoomViewOption[] => [
+        {
+            key: 'zoomLevel',
+            label: zoomLevelLabel,
+        },
+        {
+            key: 'aoiBounds',
+            label: 'AOI bounds',
+        },
+    ], [zoomLevelLabel]);
 
     return (
         <SegmentInput

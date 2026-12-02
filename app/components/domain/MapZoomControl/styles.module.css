@@ -1,5 +1,47 @@
 .map-zoom-control {
-    position: relative;
+    display: flex;
+    position: static;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    margin: 0;
+    border: none;
+    background-color: transparent;
+    padding: 0;
+    width: auto;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    color: inherit;
+
+    .map-area {
+        position: relative;
+    }
+
+    /* NOTE: Sized as the large Modal */
+    &.expanded {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        border-radius: var(--radius-card-border);
+        box-shadow: var(--shadow-card);
+        background-color: var(--color-foreground);
+        padding: var(--spacing-md);
+        width: min(calc(var(--width-page-content-max) * 0.7), 100% - 2 * var(--spacing-md));
+        height: min(46rem, 100% - 2 * var(--spacing-md));
+
+        &::backdrop {
+            background-color: var(--color-backdrop);
+        }
+
+        .map-area {
+            flex-grow: 1;
+        }
+
+        .map-container {
+            height: 100%;
+        }
+    }
 
     .zoom-label {
         position: absolute;
@@ -14,11 +56,17 @@
         font-variant-numeric: tabular-nums;
     }
 
-    .zoom-buttons {
+    .controls {
         display: flex;
         position: absolute;
         top: var(--spacing-md);
         right: var(--spacing-md);
+        flex-direction: column;
+        gap: var(--spacing-xs);
+    }
+
+    .control-group {
+        display: flex;
         flex-direction: column;
         border-radius: var(--radius-button-border);
         background-color: var(--color-backdrop);
@@ -41,7 +89,12 @@
         }
 
         &:hover:not(:disabled) {
-            background-color: rgba(255, 255, 255, 0.2);
+            background-color: var(--color-hover-background-on-dark);
         }
+    }
+
+    .footer {
+        display: flex;
+        justify-content: center;
     }
 }
