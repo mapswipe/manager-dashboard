@@ -4,6 +4,7 @@ import {
 } from 'react';
 import {
     PiArrowsClockwise,
+    PiArrowSquareOut,
     PiCalendar,
     PiFlag,
     PiInfo,
@@ -21,6 +22,7 @@ import { gql } from 'urql';
 
 import SmartLink from '#base/components/SmartLink';
 import Button from '#components/Button';
+import ButtonLayout from '#components/ButtonLayout';
 import Container from '#components/Container';
 import Description from '#components/Description';
 import ProjectSpecificDetails from '#components/domain/ProjectSpecificDetails';
@@ -78,12 +80,31 @@ interface Props {
 function ProjectListItem(props: Props) {
     const { value } = props;
     const [showDetails, setShowDetails] = useState(false);
-    const { firebasePushStatusMapping } = useContext(EnumsContext);
+    const {
+        firebasePushStatusMapping,
+        projectProgressStatusMapping,
+        projectProcessingStatusMapping,
+    } = useContext(EnumsContext);
 
     const [
         { fetching: updateProjectFeaturedPending },
         updateProjectFeatured,
     ] = useUpdateProjectFeaturedMutation();
+
+    const failureReason = (
+        value.status === ProjectStatusEnum.ProcessingFailed
+        || value.status === ProjectStatusEnum.PublishingFailed
+    ) ? value.statusMessage : undefined;
+
+    const processingStage = value.status === ProjectStatusEnum.ReadyToProcess
+        && isDefined(value.processingStatus)
+        ? projectProcessingStatusMapping?.[value.processingStatus]?.label
+        : undefined;
+
+    // NOTE: The website shows a project once it has been published
+    const shownOnWebsite = value.status === ProjectStatusEnum.Published
+        || value.status === ProjectStatusEnum.Paused
+        || value.status === ProjectStatusEnum.Finished;
 
     return (
         <ExpandableContainer
@@ -286,6 +307,36 @@ function ProjectListItem(props: Props) {
                         </ListLayout>
                         {showDetails && (
                             <>
+                                {isDefined(failureReason) && (
+                                    <TextOutput
+                                        label="Failure reason"
+                                        value={failureReason}
+                                        withWrap
+                                    />
+                                )}
+                                {isDefined(processingStage) && (
+                                    <TextOutput
+                                        label="Processing stage"
+                                        value={processingStage}
+                                    />
+                                )}
+                                {shownOnWebsite && (
+                                    <InlineLayout>
+                                        <a
+                                            href={value.websiteUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
+                                            <ButtonLayout
+                                                end={<PiArrowSquareOut />}
+                                                styleVariant="translucent"
+                                                spacing="sm"
+                                            >
+                                                View on MapSwipe website
+                                            </ButtonLayout>
+                                        </a>
+                                    </InlineLayout>
+                                )}
                                 {isDefined(value.tutorial) && (
                                     <TextOutput
                                         label="Tutorial"
@@ -315,6 +366,17 @@ function ProjectListItem(props: Props) {
                                         />
                                     )}
                                     <TextOutput
+                                        label="Progress status"
+                                        value={projectProgressStatusMapping?.[
+                                            value.progressStatus
+                                        ]?.label}
+                                    />
+                                    <TextOutput
+                                        label="Results"
+                                        value={value.numberOfResults}
+                                        valueType="number"
+                                    />
+                                    <TextOutput
                                         label="Required results"
                                         value={value.requiredResults}
                                         valueType="number"
@@ -338,6 +400,15 @@ function ProjectListItem(props: Props) {
                                         label="Last activity on"
                                         value={value.lastContributionDate}
                                         valueType="date"
+                                    />
+                                    <TextOutput
+                                        label="Last modified on"
+                                        value={value.modifiedAt}
+                                        valueType="date"
+                                    />
+                                    <TextOutput
+                                        label="Last modified by"
+                                        value={value.modifiedBy.displayName}
                                     />
                                 </ListLayout>
                                 {(value.status === ProjectStatusEnum.PublishingFailed
