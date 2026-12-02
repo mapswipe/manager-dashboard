@@ -495,7 +495,7 @@ function NewTutorial() {
                         variant: 'success',
                     },
                 );
-                setPristine(false);
+                setPristine(true);
             } catch (apolloError) {
                 alertCombinedError(apolloError, alert);
             }

@@ -338,9 +338,16 @@ function UpdateProcessedProjectForm(props: Props) {
         >
             {projectData?.project.status === ProjectStatusEnum.PublishingFailed && (
                 <Alert
-                    name="processing-error"
-                    title="Processing failed!"
-                    description="There was an error while publising the project!"
+                    name="publishing-error"
+                    title="Publishing failed!"
+                    description={(
+                        <>
+                            <p>There was an error while publishing the project.</p>
+                            {!!projectData.project.statusMessage && (
+                                <p>{projectData.project.statusMessage}</p>
+                            )}
+                        </>
+                    )}
                     fullWidth
                     type="danger"
                     withoutShadow

@@ -173,9 +173,13 @@ function ProjectListItem(props: Props) {
                         )}
                         contentLayout="block"
                         headerActions={
+                            // NOTE: These statuses have no actions, so the menu would be empty
                             value.status !== ProjectStatusEnum.Discarded
                             && value.status !== ProjectStatusEnum.Withdrawn
                             && value.status !== ProjectStatusEnum.Finished
+                            && value.status !== ProjectStatusEnum.ReadyToProcess
+                            && value.status !== ProjectStatusEnum.ReadyToPublish
+                            && value.status !== ProjectStatusEnum.PublishingFailed
                             && isNotDefined(value.oldId)
                             && (
                                 <OverflowMenu persistent>
