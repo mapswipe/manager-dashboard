@@ -276,10 +276,7 @@ const TILE_SCREEN_GRID: TileGridSize = { columns: 2, rows: 3 };
 const COMPARE_SCREEN_GRID: TileGridSize = { columns: 1, rows: 1 };
 
 // Checks that the tiles of every screen form a contiguous block of
-// columns (tile_x) × rows (tile_y) cells on a single zoom level. Screens with
-// the wrong number of features are skipped as they are already reported by
-// checkScreenFeatureCount.
-
+// columns (tile_x) × rows (tile_y) cells on a single zoom level.
 function checkTileGrid(
     features: { properties: TileGroupedFeatureProperties }[],
     { columns, rows }: TileGridSize,
@@ -289,10 +286,11 @@ function checkTileGrid(
         (feature) => feature.properties.screen,
     );
 
-    return Object.values(featuresByScreen).toSorted(
-        (a, b) => compareNumber(a[0].properties.screen, b[0].properties.screen),
-    ).flatMap((group) => {
+    return Object.values(featuresByScreen).flatMap((group) => {
         if (group.length !== columns * rows) {
+            // NOTE: We skip this screen without adding an error on purpose.
+            // A screen with the wrong number of tiles is already reported by
+            // checkScreenFeatureCount, and its grid cannot be checked anyway.
             return [];
         }
 
