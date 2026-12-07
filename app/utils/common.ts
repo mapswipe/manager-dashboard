@@ -5,6 +5,7 @@ import {
     isNotDefined,
     isTruthyString,
 } from '@togglecorp/fujs';
+import { type as arkType } from 'arktype';
 
 import {
     ProjectTypeEnum,
@@ -148,6 +149,11 @@ export function imageryUrlCondition(value: string | null | undefined) {
         return undefined;
     }
     return 'Imagery url must contain {x}, {y} (or {-y}) & {z} placeholders or {quad_key} placeholder.';
+}
+
+// NOTE: Same check the map uses before it loads a tile url
+export function isValidTileUrl(url: string | null | undefined): url is string {
+    return isDefined(url) && !(arkType('string.url')(url) instanceof arkType.errors);
 }
 
 // NOTE: IPv6 and non-ASCII hosts are rejected, so IDNs must be entered in punycode

@@ -9,3 +9,7 @@
         height: 14rem;
     }
 }
+
+.map-overlay-container {
+    position: relative;
+}

@@ -31,6 +31,7 @@ import {
     ProjectOverlayRasterTileServerConfig,
     RasterTileServerNameEnum,
 } from '#generated/types/graphql';
+import { isValidTileUrl } from '#utils/common';
 
 import { PartialOverlayRasterTileConfigInputFields } from './schema';
 
@@ -56,7 +57,6 @@ function OverlayRasterTileConfigInput(props: Props) {
     } = props;
 
     const [zoomView, setZoomView] = useState<MapZoomViewType>('aoiBounds');
-    const [tileServerWarning, setTileServerWarning] = useState<string | undefined>();
 
     const error = getErrorObject(formError);
 
@@ -89,11 +89,20 @@ function OverlayRasterTileConfigInput(props: Props) {
                     disabled={disabled}
                     aoiGeoJsonAssetId={aoiGeoJsonAssetId}
                     withoutPreview
-                    customUrlWarning={tileServerWarning}
                 />
                 <ListLayout layout="block">
                     <BaseMap baseTileServer={baseTileServer}>
-                        <DefaultMapContainer />
+                        <DefaultMapContainer>
+                            {isDefined(value?.tileServer?.name) && (
+                                value.tileServer.name !== RasterTileServerNameEnum.Custom
+                                || isValidTileUrl(value.tileServer.custom?.url)
+                            ) && (
+                                <TileCorsErrorWatcher
+                                    sourceId={`overlay-raster-source-${value.tileServer.name}`}
+                                    tileUrl={value.tileServer.custom?.url}
+                                />
+                            )}
+                        </DefaultMapContainer>
                         <GeoJsonAssetMapSource
                             geoJsonAssetId={aoiGeoJsonAssetId}
                             zoomLevel={zoomView === 'zoomLevel' ? zoomLevel : undefined}
@@ -102,13 +111,6 @@ function OverlayRasterTileConfigInput(props: Props) {
                         {!(tileConfigValue instanceof type.errors) && (
                             <RasterTileMapSource
                                 tileConfig={tileConfigValue}
-                            />
-                        )}
-                        {value?.tileServer?.name === RasterTileServerNameEnum.Custom && (
-                            <TileCorsErrorWatcher
-                                sourceId={`overlay-raster-source-${value.tileServer.name}`}
-                                tileUrl={value.tileServer.custom?.url}
-                                onChange={setTileServerWarning}
                             />
                         )}
                         <MapOrder

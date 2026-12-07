@@ -25,6 +25,7 @@ import RadioInput from '#components/RadioInput';
 import TextInput from '#components/TextInput';
 import TileServerContext from '#contexts/TileServerContext';
 import { RasterTileServerNameEnum } from '#generated/types/graphql';
+import { isValidTileUrl } from '#utils/common';
 import {
     getRasterMaxViewZoom,
     RASTER_TILE_SIZE,
@@ -71,7 +72,6 @@ interface Props {
     zoomLevel?: number;
     headerActions?: ContainerProps['headerActions'];
     showZoomRange?: boolean;
-    customUrlWarning?: string;
 }
 
 // NOTE: maplibre's raster source max zoom when none is given
@@ -93,7 +93,6 @@ function RasterTileServerInput(props: Props) {
         zoomLevel,
         headerActions,
         showZoomRange = false,
-        customUrlWarning,
     } = props;
 
     const error = getErrorObject(formError);
@@ -102,8 +101,6 @@ function RasterTileServerInput(props: Props) {
     const [zoomView, setZoomView] = useState<MapZoomViewType>(
         showZoomRange ? 'zoomLevel' : 'aoiBounds',
     );
-    const [tileServerWarning, setTileServerWarning] = useState<string | undefined>();
-    const urlWarning = customUrlWarning ?? tileServerWarning;
 
     const workingRasterTileServerNameOptions = useMemo(
         () => [
@@ -179,6 +176,20 @@ function RasterTileServerInput(props: Props) {
         }
     }, [setFieldValue, tileServerMapping]);
 
+    const mapContainer = (
+        <DefaultMapContainer compact>
+            {isDefined(value?.name) && (
+                value.name !== RasterTileServerNameEnum.Custom
+                || isValidTileUrl(value.custom?.url)
+            ) && (
+                <TileCorsErrorWatcher
+                    sourceId="base-tile-source"
+                    tileUrl={value.custom?.url}
+                />
+            )}
+        </DefaultMapContainer>
+    );
+
     return (
         <Container
             heading={label}
@@ -229,7 +240,6 @@ function RasterTileServerInput(props: Props) {
                                     hint="Make sure you have permission. Add a custom tile server URL that uses {x}, {y} (or {-y}) & {z} or {quad_key} as placeholders and that already includes the api key."
                                     value={value.custom?.url}
                                     error={getErrorObject(error?.custom)?.url}
-                                    warning={urlWarning}
                                     onChange={setCustomRasterTileServerFieldValue}
                                     disabled={disabled}
                                 />
@@ -280,21 +290,14 @@ function RasterTileServerInput(props: Props) {
                         >
                             {showZoomRange ? (
                                 <MapZoomControl>
-                                    <DefaultMapContainer compact />
+                                    {mapContainer}
                                 </MapZoomControl>
-                            ) : <DefaultMapContainer compact />}
+                            ) : mapContainer}
                             <GeoJsonAssetMapSource
                                 geoJsonAssetId={aoiGeoJsonAssetId}
                                 zoomLevel={zoomView === 'zoomLevel' ? previewZoomLevel : undefined}
                                 withPadding={zoomView === 'aoiBounds'}
                             />
-                            {value?.name === RasterTileServerNameEnum.Custom && (
-                                <TileCorsErrorWatcher
-                                    sourceId="base-tile-source"
-                                    tileUrl={value.custom?.url}
-                                    onChange={setTileServerWarning}
-                                />
-                            )}
                         </BaseMap>
                         {isDefined(previewZoomLevel) && (
                             <InlineLayout withCenteredContent>

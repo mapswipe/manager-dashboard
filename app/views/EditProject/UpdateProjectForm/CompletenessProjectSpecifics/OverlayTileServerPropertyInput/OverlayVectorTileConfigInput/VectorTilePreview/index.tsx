@@ -26,6 +26,7 @@ import {
     ProjectOverlayVectorTileServerConfig,
     VectorTileServerNameEnum,
 } from '#generated/types/graphql';
+import { isValidTileUrl } from '#utils/common';
 
 import { PartialOverlayVectorTileConfigInputFields } from '../schema';
 
@@ -35,7 +36,6 @@ interface Props {
     aoiGeometryAssetId?: string;
     vectorTileConfig: PartialOverlayVectorTileConfigInputFields | undefined;
     zoomLevel?: number;
-    onTileServerWarningChange: (warning: string | undefined) => void;
 }
 
 function VectorTilePreview(props: Props) {
@@ -45,7 +45,6 @@ function VectorTilePreview(props: Props) {
         vectorTileConfig,
         aoiGeometryAssetId,
         zoomLevel,
-        onTileServerWarningChange,
     } = props;
 
     const [zoomView, setZoomView] = useState<MapZoomViewType>('aoiBounds');
@@ -78,17 +77,18 @@ function VectorTilePreview(props: Props) {
             className={className}
         >
             <BaseMap baseTileServer={baseTileServer}>
-                <DefaultMapContainer compact />
+                <DefaultMapContainer compact>
+                    {vectorTileConfig?.tileServer?.name === VectorTileServerNameEnum.Custom
+                        && isValidTileUrl(vectorTileConfig.tileServer.custom?.url) && (
+                        <TileCorsErrorWatcher
+                            sourceId={`overlay-source-${vectorTileConfig.tileServer.name}`}
+                            tileUrl={vectorTileConfig.tileServer.custom.url}
+                        />
+                    )}
+                </DefaultMapContainer>
                 {!(vectorTileConfigValue instanceof type.errors) && (
                     <VectorTileMapSource
                         tileConfig={vectorTileConfigValue}
-                    />
-                )}
-                {vectorTileConfig?.tileServer?.name === VectorTileServerNameEnum.Custom && (
-                    <TileCorsErrorWatcher
-                        sourceId={`overlay-source-${vectorTileConfig.tileServer.name}`}
-                        tileUrl={vectorTileConfig.tileServer.custom?.url}
-                        onChange={onTileServerWarningChange}
                     />
                 )}
                 <GeoJsonAssetMapSource

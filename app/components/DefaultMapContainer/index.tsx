@@ -6,15 +6,17 @@ import styles from './styles.module.css';
 interface Props {
     className?: string,
     compact?: boolean;
+    children?: React.ReactNode;
 }
 
 function DefaultMapContainer(props: Props) {
     const {
         className,
         compact = false,
+        children,
     } = props;
 
-    return (
+    const mapContainer = (
         <MapContainer
             className={_cs(
                 styles.defaultMapContainer,
@@ -22,6 +24,17 @@ function DefaultMapContainer(props: Props) {
                 className,
             )}
         />
+    );
+
+    if (!children) {
+        return mapContainer;
+    }
+
+    return (
+        <div className={styles.mapOverlayContainer}>
+            {mapContainer}
+            {children}
+        </div>
     );
 }
 
