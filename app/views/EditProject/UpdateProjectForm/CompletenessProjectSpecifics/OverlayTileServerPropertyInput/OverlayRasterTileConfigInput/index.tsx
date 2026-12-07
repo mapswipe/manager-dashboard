@@ -23,10 +23,15 @@ import {
     defaultRasterTileServerInputValue,
     PartialRasterTileServerInputFields,
 } from '#components/domain/RasterTileServerInput/schema';
+import TileCorsErrorWatcher from '#components/domain/TileCorsErrorWatcher';
 import InlineLayout from '#components/InlineLayout';
 import ListLayout from '#components/ListLayout';
 import NumberInput from '#components/NumberInput';
-import { ProjectOverlayRasterTileServerConfig } from '#generated/types/graphql';
+import {
+    ProjectOverlayRasterTileServerConfig,
+    RasterTileServerNameEnum,
+} from '#generated/types/graphql';
+import { isValidTileUrl } from '#utils/common';
 
 import { PartialOverlayRasterTileConfigInputFields } from './schema';
 
@@ -87,7 +92,17 @@ function OverlayRasterTileConfigInput(props: Props) {
                 />
                 <ListLayout layout="block">
                     <BaseMap baseTileServer={baseTileServer}>
-                        <DefaultMapContainer />
+                        <DefaultMapContainer>
+                            {isDefined(value?.tileServer?.name) && (
+                                value.tileServer.name !== RasterTileServerNameEnum.Custom
+                                || isValidTileUrl(value.tileServer.custom?.url)
+                            ) && (
+                                <TileCorsErrorWatcher
+                                    sourceId={`overlay-raster-source-${value.tileServer.name}`}
+                                    tileUrl={value.tileServer.custom?.url}
+                                />
+                            )}
+                        </DefaultMapContainer>
                         <GeoJsonAssetMapSource
                             geoJsonAssetId={aoiGeoJsonAssetId}
                             zoomLevel={zoomView === 'zoomLevel' ? zoomLevel : undefined}

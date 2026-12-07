@@ -25,6 +25,7 @@ import RadioInput from '#components/RadioInput';
 import TextInput from '#components/TextInput';
 import TileServerContext from '#contexts/TileServerContext';
 import { RasterTileServerNameEnum } from '#generated/types/graphql';
+import { isValidTileUrl } from '#utils/common';
 import {
     getRasterMaxViewZoom,
     RASTER_TILE_SIZE,
@@ -34,6 +35,7 @@ import BaseMap from '../BaseMap';
 import GeoJsonAssetMapSource from '../GeoJsonAssetMapSource';
 import MapZoomControl from '../MapZoomControl';
 import MapZoomViewSelectInput, { MapZoomViewType } from '../MapZoomViewSelectInput';
+import TileCorsErrorWatcher from '../TileCorsErrorWatcher';
 import {
     defaultCustomRasterTileServerValue,
     PartialCommonRasterTileServerConfigFields,
@@ -174,6 +176,20 @@ function RasterTileServerInput(props: Props) {
         }
     }, [setFieldValue, tileServerMapping]);
 
+    const mapContainer = (
+        <DefaultMapContainer compact>
+            {isDefined(value?.name) && (
+                value.name !== RasterTileServerNameEnum.Custom
+                || isValidTileUrl(value.custom?.url)
+            ) && (
+                <TileCorsErrorWatcher
+                    sourceId="base-tile-source"
+                    tileUrl={value.custom?.url}
+                />
+            )}
+        </DefaultMapContainer>
+    );
+
     return (
         <Container
             heading={label}
@@ -274,9 +290,9 @@ function RasterTileServerInput(props: Props) {
                         >
                             {showZoomRange ? (
                                 <MapZoomControl>
-                                    <DefaultMapContainer compact />
+                                    {mapContainer}
                                 </MapZoomControl>
-                            ) : <DefaultMapContainer compact />}
+                            ) : mapContainer}
                             <GeoJsonAssetMapSource
                                 geoJsonAssetId={aoiGeoJsonAssetId}
                                 zoomLevel={zoomView === 'zoomLevel' ? previewZoomLevel : undefined}
