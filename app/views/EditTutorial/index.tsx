@@ -1,4 +1,5 @@
 import {
+    Fragment,
     useCallback,
     useEffect,
     useId,
@@ -29,12 +30,16 @@ import {
 import { type } from 'arktype';
 import { ulid } from 'ulid';
 
+import SmartLink from '#base/components/SmartLink';
 import Button from '#components/Button';
 import Container from '#components/Container';
+import DocsLink from '#components/DocsLink';
 import GeoJsonFileInput from '#components/domain/GeoJsonFileInput';
 import ProjectAssetsList from '#components/domain/ProjectAssetsList';
 import ProjectSpecificDetails from '#components/domain/ProjectSpecificDetails';
 import FileInput from '#components/FileInput';
+import InputHint from '#components/InputHint';
+import ListLayout from '#components/ListLayout';
 import NonFieldError from '#components/NonFieldError';
 import PageLayout from '#components/PageLayout';
 import TextInput from '#components/TextInput';
@@ -49,6 +54,10 @@ import {
 } from '#generated/types/graphql';
 import useAlert from '#hooks/useAlert';
 import { readFileAsText } from '#utils/common';
+import {
+    TUTORIAL_DOCS_URL,
+    tutorialScenarioSampleFiles,
+} from '#utils/docs';
 import {
     alertCombinedError,
     checkAndAlertGraphQLResultError,
@@ -495,7 +504,7 @@ function NewTutorial() {
                         variant: 'success',
                     },
                 );
-                setPristine(false);
+                setPristine(true);
             } catch (apolloError) {
                 alertCombinedError(apolloError, alert);
             }
@@ -680,6 +689,28 @@ function NewTutorial() {
     const inputsDisabled = updateTutorialPending;
     const actionsDisabled = inputsDisabled;
 
+    const projectType = projectDetailResponse?.project.projectType;
+    const scenarioSampleFiles = isDefined(projectType)
+        ? tutorialScenarioSampleFiles[projectType]
+        : undefined;
+    const scenarioFormatHint = (
+        <>
+            See the
+            {' '}
+            <DocsLink href={TUTORIAL_DOCS_URL}>tutorial guide</DocsLink>
+            {' '}
+            for the format
+            {isDefined(scenarioSampleFiles) && ', or start from the '}
+            {scenarioSampleFiles?.map((sampleFile, index) => (
+                <Fragment key={sampleFile.url}>
+                    {index > 0 && ' or '}
+                    <DocsLink href={sampleFile.url}>{sampleFile.label}</DocsLink>
+                </Fragment>
+            ))}
+            .
+        </>
+    );
+
     if (isNotDefined(tutorialIdFromParams)) {
         // eslint-disable-next-line no-console
         console.error('Tutorial id not defined in params');
@@ -735,6 +766,20 @@ function NewTutorial() {
                         <Container
                             spacing="sm"
                         >
+                            <TextOutput
+                                label="Project"
+                                value={(
+                                    <SmartLink
+                                        route="editProject"
+                                        attrs={{ id: projectDetailResponse.project.id }}
+                                        withLinkIcon
+                                        withoutPadding
+                                        spacing="xs"
+                                    >
+                                        {projectDetailResponse.project.name}
+                                    </SmartLink>
+                                )}
+                            />
                             <TextOutput
                                 label="Instruction"
                                 value={projectDetailResponse.project.projectInstruction}
@@ -816,21 +861,30 @@ function NewTutorial() {
                 // eslint-disable-next-line max-len
                 emptyMessage={projectDetailResponse?.project.projectType === ProjectTypeEnum.ValidateImage
                     ? (
-                        <FileInput
-                            inputId={inputId}
-                            name={undefined}
-                            value={undefined}
-                            onChange={handleDatasetFileSelect}
-                            selectButtonLabel="Select a COCO file"
-                            withoutStatus
-                            accept=".json"
-                        />
+                        <ListLayout layout="block">
+                            <FileInput
+                                inputId={inputId}
+                                name={undefined}
+                                value={undefined}
+                                onChange={handleDatasetFileSelect}
+                                selectButtonLabel="Select a COCO file"
+                                withoutStatus
+                                accept=".json"
+                            />
+                            <InputHint>{scenarioFormatHint}</InputHint>
+                        </ListLayout>
                     ) : (
                         <GeoJsonFileInput
                             name={undefined}
                             label="Upload Scenarios as GeoJSON"
                             onChange={handleGeoJsonFileChange}
-                            hint="It should end with .geojson or .geo.json"
+                            hint={(
+                                <>
+                                    It should end with .geojson or .geo.json.
+                                    {' '}
+                                    {scenarioFormatHint}
+                                </>
+                            )}
                             disabled={isNotDefined(projectDetailResponse?.project.projectType)}
                         />
                     )}

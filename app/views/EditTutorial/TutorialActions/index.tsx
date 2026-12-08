@@ -125,7 +125,9 @@ function TutorialActions(props: Props) {
 
     return (
         <>
-            {(status === TutorialStatusEnum.Draft || status === TutorialStatusEnum.Archived) && (
+            {(status === TutorialStatusEnum.Draft
+                || status === TutorialStatusEnum.PublishingFailed
+            ) && (
                 <Button
                     name={TutorialStatusEnum.ReadyToPublish}
                     start={<TutorialStatusIcon value={TutorialStatusEnum.Published} />}
@@ -136,6 +138,20 @@ function TutorialActions(props: Props) {
                     colorVariant="accent"
                 >
                     Publish
+                </Button>
+            )}
+            {/* NOTE: Unarchiving publishes the tutorial again */}
+            {status === TutorialStatusEnum.Archived && (
+                <Button
+                    name={TutorialStatusEnum.Published}
+                    start={<TutorialStatusIcon value={TutorialStatusEnum.Published} />}
+                    onClick={setNewStatus}
+                    disabled={actionsDisabled}
+                    styleVariant={buttonStyleVariant}
+                    withFullWidth={withFullWidth}
+                    colorVariant="accent"
+                >
+                    Unarchive
                 </Button>
             )}
             {status === TutorialStatusEnum.Published && (
@@ -151,7 +167,9 @@ function TutorialActions(props: Props) {
                     Archive
                 </Button>
             )}
-            {status === TutorialStatusEnum.Draft && (
+            {(status === TutorialStatusEnum.Draft
+                || status === TutorialStatusEnum.PublishingFailed
+            ) && (
                 <Button
                     name={TutorialStatusEnum.Discarded}
                     start={<TutorialStatusIcon value={TutorialStatusEnum.Discarded} />}
@@ -204,11 +222,15 @@ function TutorialActions(props: Props) {
                     <p>
                         Please make sure you have saved all the changes before continuing
                     </p>
-                    {(newStatus === TutorialStatusEnum.Archived
-                        || newStatus === TutorialStatusEnum.Discarded
-                    ) && (
+                    {newStatus === TutorialStatusEnum.Archived && (
                         <p>
-                            NOTE: This action is irreversable!
+                            NOTE: An archived tutorial cannot be attached to new projects.
+                            You can unarchive it later.
+                        </p>
+                    )}
+                    {newStatus === TutorialStatusEnum.Discarded && (
+                        <p>
+                            NOTE: This action is irreversible!
                         </p>
                     )}
                 </Modal>

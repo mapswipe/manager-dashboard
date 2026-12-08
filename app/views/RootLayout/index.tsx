@@ -111,6 +111,14 @@ query AllEnums {
             key
             label
         }
+        ProjectProgressStatusEnum {
+            key
+            label
+        }
+        ProjectProcessingStatusEnum {
+            key
+            label
+        }
     }
 }
 `;
@@ -239,6 +247,14 @@ function RootLayout() {
         ),
         streetImageProviderMapping: listToMap(
             allEnumsResponse?.enums.StreetImageProviderEnum,
+            ({ key }) => key,
+        ),
+        projectProgressStatusMapping: listToMap(
+            allEnumsResponse?.enums.ProjectProgressStatusEnum,
+            ({ key }) => key,
+        ),
+        projectProcessingStatusMapping: listToMap(
+            allEnumsResponse?.enums.ProjectProcessingStatusEnum,
             ({ key }) => key,
         ),
     } satisfies EnumsContextProps), [allEnumsResponse]);
