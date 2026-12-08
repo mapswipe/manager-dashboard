@@ -1,42 +1,25 @@
-.map-zoom-control {
+.map-node {
+    height: 100%;
+}
+
+.modal-content {
+    flex-grow: 1;
+}
+
+.modal-slot {
+    flex-grow: 1;
+}
+
+.footer {
     display: flex;
-    position: static;
-    flex-direction: column;
-    gap: var(--spacing-md);
-    margin: 0;
-    border: none;
-    background-color: transparent;
-    padding: 0;
-    width: auto;
-    max-width: none;
-    height: auto;
-    max-height: none;
-    overflow: visible;
-    color: inherit;
+    justify-content: center;
+}
 
-    .map-area {
-        position: relative;
-    }
+.map-area {
+    position: relative;
 
-    /* NOTE: Sized as the large Modal */
     &.expanded {
-        position: fixed;
-        inset: 0;
-        margin: auto;
-        border-radius: var(--radius-card-border);
-        box-shadow: var(--shadow-card);
-        background-color: var(--color-foreground);
-        padding: var(--spacing-md);
-        width: min(calc(var(--width-page-content-max) * 0.7), 100% - 2 * var(--spacing-md));
-        height: min(46rem, 100% - 2 * var(--spacing-md));
-
-        &::backdrop {
-            background-color: var(--color-backdrop);
-        }
-
-        .map-area {
-            flex-grow: 1;
-        }
+        height: 100%;
 
         .map-container {
             height: 100%;
@@ -91,10 +74,5 @@
         &:hover:not(:disabled) {
             background-color: var(--color-hover-background-on-dark);
         }
-    }
-
-    .footer {
-        display: flex;
-        justify-content: center;
     }
 }

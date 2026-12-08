@@ -2,9 +2,11 @@ import {
     useCallback,
     useContext,
     useEffect,
+    useLayoutEffect,
     useRef,
     useState,
 } from 'react';
+import { createPortal } from 'react-dom';
 import {
     PiCornersIn,
     PiCornersOut,
@@ -25,6 +27,7 @@ import type {
 
 import DefaultMapContainer from '#components/DefaultMapContainer';
 import { type SavedZoomRange } from '#components/domain/RasterTileServerInput/schema';
+import Modal from '#components/Modal';
 import RawButton from '#components/RawButton';
 import {
     getRasterTileZoom,
@@ -79,7 +82,16 @@ function MapZoomControl(props: Props) {
     const [zoomState, setZoomState] = useState<ZoomState | undefined>();
     const [expanded, setExpanded] = useState(false);
 
-    const dialogRef = useRef<HTMLDialogElement>(null);
+    // NOTE: React remounts an element moved to a new parent, which would
+    // recreate the map. The map is portaled into this node, and the node is
+    // moved between the inline and the modal slot instead.
+    const [mapNode] = useState(() => {
+        const node = document.createElement('div');
+        node.className = styles.mapNode;
+        return node;
+    });
+    const inlineSlotRef = useRef<HTMLDivElement>(null);
+    const modalSlotRef = useRef<HTMLDivElement>(null);
 
     // NOTE: So that quick clicks step from the target zoom, not mid-animation
     const targetViewZoomRef = useRef<number | undefined>();
@@ -141,48 +153,10 @@ function MapZoomControl(props: Props) {
         setExpanded((prevExpanded) => !prevExpanded);
     }, []);
 
-    // NOTE: Escape on a modal dialog fires cancel; the expanded state is kept
-    // in React instead of letting the dialog close itself
-    const handleDialogCancel = useCallback((e: React.SyntheticEvent<HTMLDialogElement>) => {
-        e.preventDefault();
-        setExpanded(false);
-    }, []);
-
-    // NOTE: The same dialog element shows the map inline and as a modal, so
-    // the map is kept. showModal() makes the rest of the page inert.
-    useEffect(() => {
-        const dialog = dialogRef.current;
-        if (!expanded || !dialog) {
-            return undefined;
-        }
-
-        dialog.close();
-        dialog.showModal();
-
-        const { overflow } = document.documentElement.style;
-        document.documentElement.style.overflow = 'hidden';
-
-        // NOTE: A click on the backdrop targets the dialog, outside its box
-        const handleClick = (e: MouseEvent) => {
-            if (e.target !== dialog) {
-                return;
-            }
-            const rect = dialog.getBoundingClientRect();
-            const insideDialog = e.clientX >= rect.left && e.clientX <= rect.right
-                && e.clientY >= rect.top && e.clientY <= rect.bottom;
-            if (!insideDialog) {
-                setExpanded(false);
-            }
-        };
-        dialog.addEventListener('click', handleClick);
-
-        return () => {
-            dialog.removeEventListener('click', handleClick);
-            document.documentElement.style.overflow = overflow;
-            dialog.close();
-            dialog.show();
-        };
-    }, [expanded]);
+    useLayoutEffect(() => {
+        const slot = expanded ? modalSlotRef.current : inlineSlotRef.current;
+        slot?.appendChild(mapNode);
+    }, [expanded, mapNode]);
 
     const tileZoomLabel = isDefined(source) && isDefined(zoomState?.tileZoom)
         ? getTileZoomLabel(
@@ -194,70 +168,82 @@ function MapZoomControl(props: Props) {
         )
         : undefined;
 
-    return (
-        <dialog
-            ref={dialogRef}
-            className={_cs(styles.mapZoomControl, expanded && styles.expanded)}
-            onCancel={handleDialogCancel}
-            open
-        >
-            <div className={styles.mapArea}>
-                <DefaultMapContainer
-                    className={styles.mapContainer}
-                    compact={compact}
-                />
-                {isDefined(tileZoomLabel) && (
-                    <div
-                        className={styles.zoomLabel}
-                        title={tileZoomLabel.title}
-                    >
-                        {tileZoomLabel.label}
-                    </div>
-                )}
-                {isDefined(zoomState) && (
-                    <div className={styles.controls}>
-                        <div className={styles.controlGroup}>
-                            <RawButton
-                                name={1}
-                                className={styles.button}
-                                onClick={handleZoomClick}
-                                disabled={zoomState.atMaxViewZoom}
-                                title="Zoom in"
-                                aria-label="Zoom in"
-                            >
-                                <PiPlus />
-                            </RawButton>
-                            <RawButton
-                                name={-1}
-                                className={styles.button}
-                                onClick={handleZoomClick}
-                                disabled={zoomState.atMinViewZoom}
-                                title="Zoom out"
-                                aria-label="Zoom out"
-                            >
-                                <PiMinus />
-                            </RawButton>
-                        </div>
-                        <div className={styles.controlGroup}>
-                            <RawButton
-                                name={undefined}
-                                className={styles.button}
-                                onClick={handleExpandClick}
-                                title={expanded ? 'Collapse map' : 'Expand map'}
-                                aria-label={expanded ? 'Collapse map' : 'Expand map'}
-                            >
-                                {expanded ? <PiCornersIn /> : <PiCornersOut />}
-                            </RawButton>
-                        </div>
-                    </div>
-                )}
-            </div>
-            {expanded && isDefined(expandedFooter) && (
-                <div className={styles.footer}>
-                    {expandedFooter}
+    const mapArea = (
+        <div className={_cs(styles.mapArea, expanded && styles.expanded)}>
+            <DefaultMapContainer
+                className={styles.mapContainer}
+                compact={compact}
+            />
+            {isDefined(tileZoomLabel) && (
+                <div
+                    className={styles.zoomLabel}
+                    title={tileZoomLabel.title}
+                >
+                    {tileZoomLabel.label}
                 </div>
             )}
-        </dialog>
+            {isDefined(zoomState) && (
+                <div className={styles.controls}>
+                    <div className={styles.controlGroup}>
+                        <RawButton
+                            name={1}
+                            className={styles.button}
+                            onClick={handleZoomClick}
+                            disabled={zoomState.atMaxViewZoom}
+                            title="Zoom in"
+                            aria-label="Zoom in"
+                        >
+                            <PiPlus />
+                        </RawButton>
+                        <RawButton
+                            name={-1}
+                            className={styles.button}
+                            onClick={handleZoomClick}
+                            disabled={zoomState.atMinViewZoom}
+                            title="Zoom out"
+                            aria-label="Zoom out"
+                        >
+                            <PiMinus />
+                        </RawButton>
+                    </div>
+                    <div className={styles.controlGroup}>
+                        <RawButton
+                            name={undefined}
+                            className={styles.button}
+                            onClick={handleExpandClick}
+                            title={expanded ? 'Collapse map' : 'Expand map'}
+                            aria-label={expanded ? 'Collapse map' : 'Expand map'}
+                        >
+                            {expanded ? <PiCornersIn /> : <PiCornersOut />}
+                        </RawButton>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+
+    return (
+        <>
+            {createPortal(mapArea, mapNode)}
+            <div ref={inlineSlotRef} />
+            {expanded && (
+                <Modal
+                    size="lg"
+                    onClose={handleExpandClick}
+                    contentClassName={styles.modalContent}
+                    footer={isDefined(expandedFooter) && (
+                        <div className={styles.footer}>
+                            {expandedFooter}
+                        </div>
+                    )}
+                >
+                    <div
+                        ref={modalSlotRef}
+                        className={styles.modalSlot}
+                    />
+                </Modal>
+            )}
+        </>
     );
 }
 
