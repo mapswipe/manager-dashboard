@@ -141,7 +141,9 @@ function ProjectActions(props: Props) {
                     Process
                 </Button>
             )}
-            {status === ProjectStatusEnum.Processed && (
+            {(status === ProjectStatusEnum.Processed
+                || status === ProjectStatusEnum.PublishingFailed
+            ) && (
                 <Button
                     name={ProjectStatusEnum.ReadyToPublish}
                     start={<ProjectStatusIcon value={ProjectStatusEnum.Published} />}
@@ -184,6 +186,7 @@ function ProjectActions(props: Props) {
             {(status === ProjectStatusEnum.Processed
                 || status === ProjectStatusEnum.Draft
                 || status === ProjectStatusEnum.ProcessingFailed
+                || status === ProjectStatusEnum.PublishingFailed
             ) && (
                 <Button
                     name={ProjectStatusEnum.Discarded}

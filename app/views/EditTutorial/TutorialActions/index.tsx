@@ -125,7 +125,9 @@ function TutorialActions(props: Props) {
 
     return (
         <>
-            {status === TutorialStatusEnum.Draft && (
+            {(status === TutorialStatusEnum.Draft
+                || status === TutorialStatusEnum.PublishingFailed
+            ) && (
                 <Button
                     name={TutorialStatusEnum.ReadyToPublish}
                     start={<TutorialStatusIcon value={TutorialStatusEnum.Published} />}
@@ -165,7 +167,9 @@ function TutorialActions(props: Props) {
                     Archive
                 </Button>
             )}
-            {status === TutorialStatusEnum.Draft && (
+            {(status === TutorialStatusEnum.Draft
+                || status === TutorialStatusEnum.PublishingFailed
+            ) && (
                 <Button
                     name={TutorialStatusEnum.Discarded}
                     start={<TutorialStatusIcon value={TutorialStatusEnum.Discarded} />}

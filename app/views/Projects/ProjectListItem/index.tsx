@@ -179,7 +179,6 @@ function ProjectListItem(props: Props) {
                             && value.status !== ProjectStatusEnum.Finished
                             && value.status !== ProjectStatusEnum.ReadyToProcess
                             && value.status !== ProjectStatusEnum.ReadyToPublish
-                            && value.status !== ProjectStatusEnum.PublishingFailed
                             && isNotDefined(value.oldId)
                             && (
                                 <OverflowMenu persistent>
