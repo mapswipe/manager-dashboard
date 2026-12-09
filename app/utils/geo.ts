@@ -47,17 +47,29 @@ export const MAP_MAX_VIEWPORT_ZOOM_LEVEL = 24;
 
 export const MAPLIBRE_TILE_SIZE = 512;
 
-// NOTE: maplibre's default maxzoom for a raster source
-const MAPLIBRE_SOURCE_MAX_ZOOM = 22;
+// NOTE: The maxzoom maplibre gives a raster source when none is set.
+// Above it, maplibre enlarges the tiles of this zoom.
+const MAPLIBRE_DEFAULT_SOURCE_MAX_ZOOM = 22;
+
+// NOTE: The deepest tile zoom maplibre can handle at all. A source maxzoom
+// above it makes maplibre throw while looking for child tiles, which stops
+// the map from rendering. It is also the highest tile zoom the view limit reaches.
+const MAPLIBRE_TILE_ZOOM_LIMIT = 25;
+
+// NOTE: The max zoom has no upper bound (drone imagery), so cap it for maplibre
+export function getRasterSourceMaxZoom(maxZoom: number | undefined) {
+    return isDefined(maxZoom) ? Math.min(maxZoom, MAPLIBRE_TILE_ZOOM_LIMIT) : undefined;
+}
 
 // NOTE: A minzoom above the source's maxzoom makes maplibre fetch no tiles
 export function getRasterSourceMinZoom(minZoom: number, maxZoom: number | undefined) {
-    return bound(minZoom, 0, maxZoom ?? MAPLIBRE_SOURCE_MAX_ZOOM);
+    return bound(minZoom, 0, getRasterSourceMaxZoom(maxZoom) ?? MAPLIBRE_DEFAULT_SOURCE_MAX_ZOOM);
 }
 
 // NOTE: The view zoom at which the tiles reach the max zoom
 export function getRasterMaxViewZoom(tileSize: number, maxZoom: number | undefined) {
-    return (maxZoom ?? MAPLIBRE_SOURCE_MAX_ZOOM) - Math.log2(MAPLIBRE_TILE_SIZE / tileSize);
+    return (getRasterSourceMaxZoom(maxZoom) ?? MAPLIBRE_DEFAULT_SOURCE_MAX_ZOOM)
+        - Math.log2(MAPLIBRE_TILE_SIZE / tileSize);
 }
 
 export function getRasterTileZoom(

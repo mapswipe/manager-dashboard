@@ -19,6 +19,7 @@ import {
 import TileServerContext from '#contexts/TileServerContext';
 import { RasterTileServerNameEnum } from '#generated/types/graphql';
 import {
+    getRasterSourceMaxZoom,
     getRasterSourceMinZoom,
     MAP_MAX_VIEWPORT_ZOOM_LEVEL,
     MAP_MIN_VIEWPORT_ZOOM_LEVEL,
@@ -165,7 +166,7 @@ function BaseMap(props: Props) {
                     minzoom: isDefined(mapInfo.minzoom)
                         ? getRasterSourceMinZoom(mapInfo.minzoom, mapInfo.maxzoom)
                         : null,
-                    maxzoom: mapInfo.maxzoom ?? null,
+                    maxzoom: getRasterSourceMaxZoom(mapInfo.maxzoom) ?? null,
                 }),
             },
             layers: [{
