@@ -33,7 +33,7 @@ export function getBbox(geoJson: GeoJSON.GeoJSON | undefined): BoundingBox | und
     return [bounds[0], bounds[1], bounds[2], bounds[3]];
 }
 
-// NOTE: maplibre fetches tile zoom = round(map zoom + log2(512 / tileSize)).
+// NOTE: maplibre fetches tile zoom = round(view zoom + log2(512 / tileSize)).
 // Validate maps use 256, the real size of the tile images, as the app's
 // maplibre map does, so both fetch the same imagery for the same view.
 // Other project types keep 512, so the fetched tile zoom equals the map zoom
@@ -47,7 +47,31 @@ export const MAP_MAX_VIEWPORT_ZOOM_LEVEL = 24;
 
 export const MAPLIBRE_TILE_SIZE = 512;
 
-// NOTE: maplibre fetches tile zoom = round(map zoom + log2(512 / tileSize))
+// NOTE: The maxzoom maplibre gives a raster source when none is set.
+// Above it, maplibre enlarges the tiles of this zoom.
+const MAPLIBRE_DEFAULT_SOURCE_MAX_ZOOM = 22;
+
+// NOTE: The deepest tile zoom maplibre can handle at all. A source maxzoom
+// above it makes maplibre throw while looking for child tiles, which stops
+// the map from rendering. It is also the highest tile zoom the view limit reaches.
+const MAPLIBRE_TILE_ZOOM_LIMIT = 25;
+
+// NOTE: The max zoom has no upper bound (drone imagery), so cap it for maplibre
+export function getRasterSourceMaxZoom(maxZoom: number | undefined) {
+    return isDefined(maxZoom) ? Math.min(maxZoom, MAPLIBRE_TILE_ZOOM_LIMIT) : undefined;
+}
+
+// NOTE: A minzoom above the source's maxzoom makes maplibre fetch no tiles
+export function getRasterSourceMinZoom(minZoom: number, maxZoom: number | undefined) {
+    return bound(minZoom, 0, getRasterSourceMaxZoom(maxZoom) ?? MAPLIBRE_DEFAULT_SOURCE_MAX_ZOOM);
+}
+
+// NOTE: The view zoom at which the tiles reach the max zoom
+export function getRasterMaxViewZoom(tileSize: number, maxZoom: number | undefined) {
+    return (getRasterSourceMaxZoom(maxZoom) ?? MAPLIBRE_DEFAULT_SOURCE_MAX_ZOOM)
+        - Math.log2(MAPLIBRE_TILE_SIZE / tileSize);
+}
+
 export function getRasterTileZoom(
     viewZoom: number,
     tileSize: number,
@@ -60,9 +84,35 @@ export function getRasterTileZoom(
     );
 }
 
-// NOTE: The view zoom at which the tiles reach their max zoom
-export function getRasterMaxViewZoom(tileSize: number, tileMaxZoom: number) {
-    return tileMaxZoom - Math.log2(MAPLIBRE_TILE_SIZE / tileSize);
+// NOTE: Marks only the limits the user specified on the layer
+export function getTileZoomLabel(
+    tileZoom: number,
+    specifiedTileZoomRange?: { min?: number, max?: number },
+) {
+    const { min, max } = specifiedTileZoomRange ?? {};
+
+    if (isDefined(min) && tileZoom < min) {
+        return {
+            label: `z=${tileZoom} (below your specified lowest zoom)`,
+            title: `No imagery is fetched below your specified lowest zoom ${min}`,
+        };
+    }
+    if (isDefined(max) && tileZoom === max) {
+        return {
+            label: `z=${tileZoom} (at your specified highest zoom)`,
+            title: `Imagery is shown at your specified highest zoom ${max} and enlarged above it`,
+        };
+    }
+    if (isDefined(min) && tileZoom === min) {
+        return {
+            label: `z=${tileZoom} (at your specified lowest zoom)`,
+            title: `Imagery is shown at your specified lowest zoom ${min}`,
+        };
+    }
+    return {
+        label: `z=${tileZoom}`,
+        title: `Imagery tiles are fetched at zoom ${tileZoom}`,
+    };
 }
 
 // NOTE: A point or a very small feature is shown with this much ground around

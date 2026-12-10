@@ -2,99 +2,133 @@ import {
     useCallback,
     useContext,
     useEffect,
+    useLayoutEffect,
     useRef,
     useState,
 } from 'react';
+import { createPortal } from 'react-dom';
 import {
-    MdAdd,
-    MdRemove,
-} from 'react-icons/md';
+    PiCornersIn,
+    PiCornersOut,
+    PiMinus,
+    PiPlus,
+} from 'react-icons/pi';
 import {
+    _cs,
     bound,
     isDefined,
     isNotDefined,
 } from '@togglecorp/fujs';
 import { MapChildContext } from '@togglecorp/re-map';
-import type { RasterTileSource } from 'maplibre-gl';
+import type {
+    MapLibreEvent,
+    RasterTileSource,
+} from 'maplibre-gl';
 
+import DefaultMapContainer from '#components/DefaultMapContainer';
+import { type SavedZoomRange } from '#components/domain/RasterTileServerInput/schema';
+import Modal from '#components/Modal';
 import RawButton from '#components/RawButton';
 import {
-    getRasterMaxViewZoom,
     getRasterTileZoom,
+    getTileZoomLabel,
 } from '#utils/geo';
 
 import styles from './styles.module.css';
 
-function getTileZoomLabel(tileZoom: number, tileMinZoom: number, tileMaxZoom: number) {
-    if (tileZoom < tileMinZoom) {
-        return {
-            label: `Below min zoom ${tileMinZoom}`,
-            title: `No imagery is fetched below zoom ${tileMinZoom}`,
-        };
-    }
-    if (tileZoom === tileMaxZoom) {
-        return {
-            label: `Zoom ${tileZoom} · Max zoom`,
-            title: `Imagery is shown at its max zoom ${tileZoom}`,
-        };
-    }
-    return {
-        label: `Zoom ${tileZoom}`,
-        title: `Imagery tiles are fetched at zoom ${tileZoom}`,
-    };
+// NOTE: maplibre copies easeTo's eventData onto the events the ease fires
+interface ZoomButtonEventData {
+    fromZoomButton?: boolean;
+}
+
+// NOTE: Only what the control shows, so a zoom animation renders it only
+// when one of these changes
+interface ZoomState {
+    tileZoom: number | undefined;
+    atMinViewZoom: boolean;
+    atMaxViewZoom: boolean;
+}
+
+function isSameZoomState(a: ZoomState | undefined, b: ZoomState) {
+    return isDefined(a)
+        && a.tileZoom === b.tileZoom
+        && a.atMinViewZoom === b.atMinViewZoom
+        && a.atMaxViewZoom === b.atMaxViewZoom;
 }
 
 interface Props {
-    children: React.ReactNode;
+    compact?: boolean;
+    // The zoom range saved on the layer; the label marks its limits
+    savedZoomRange?: SavedZoomRange;
+    onZoomButtonClick?: () => void;
+    // Shown below the map while it is expanded, e.g. the view switch
+    expandedFooter?: React.ReactNode;
 }
 
 // NOTE: Must be rendered as a child of BaseMap to read the map
 function MapZoomControl(props: Props) {
-    const { children } = props;
+    const {
+        compact,
+        savedZoomRange,
+        onZoomButtonClick,
+        expandedFooter,
+    } = props;
 
     const { map, mapStyle } = useContext(MapChildContext);
     const source = isNotDefined(mapStyle)
         ? undefined
         : map?.getSource<RasterTileSource>('base-tile-source');
 
-    const [viewZoom, setViewZoom] = useState<number | undefined>();
+    const [zoomState, setZoomState] = useState<ZoomState | undefined>();
+    const [expanded, setExpanded] = useState(false);
+
+    // NOTE: React remounts an element moved to a new parent, which would
+    // recreate the map. The map is portaled into this node, and the node is
+    // moved between the inline and the modal slot instead.
+    const [mapNode] = useState(() => {
+        const node = document.createElement('div');
+        node.className = styles.mapNode;
+        return node;
+    });
+    const inlineSlotRef = useRef<HTMLDivElement>(null);
+    const modalSlotRef = useRef<HTMLDivElement>(null);
 
     // NOTE: So that quick clicks step from the target zoom, not mid-animation
     const targetViewZoomRef = useRef<number | undefined>();
 
     useEffect(() => {
         if (isNotDefined(map)) {
-            setViewZoom(undefined);
+            setZoomState(undefined);
             return undefined;
         }
 
         const handleZoom = () => {
-            setViewZoom(map.getZoom());
+            const viewZoom = map.getZoom();
+            const nextZoomState: ZoomState = {
+                tileZoom: isDefined(source)
+                    ? getRasterTileZoom(viewZoom, source.tileSize, source.maxzoom)
+                    : undefined,
+                atMinViewZoom: viewZoom <= map.getMinZoom(),
+                atMaxViewZoom: viewZoom >= map.getMaxZoom(),
+            };
+            setZoomState((prevZoomState) => (
+                isSameZoomState(prevZoomState, nextZoomState) ? prevZoomState : nextZoomState
+            ));
+        };
+
+        const handleMoveStart = (e: MapLibreEvent & ZoomButtonEventData) => {
+            if (!e.fromZoomButton) {
+                targetViewZoomRef.current = undefined;
+            }
         };
 
         handleZoom();
         map.on('zoom', handleZoom);
+        map.on('movestart', handleMoveStart);
 
         return () => {
             map.off('zoom', handleZoom);
-        };
-    }, [map]);
-
-    // NOTE: Caps every zoom input, keyboard included, at the imagery's max zoom
-    useEffect(() => {
-        if (isNotDefined(map) || isNotDefined(source)) {
-            return undefined;
-        }
-
-        const prevMaxViewZoom = map.getMaxZoom();
-        map.setMaxZoom(bound(
-            getRasterMaxViewZoom(source.tileSize, source.maxzoom),
-            map.getMinZoom(),
-            prevMaxViewZoom,
-        ));
-
-        return () => {
-            map.setMaxZoom(prevMaxViewZoom);
+            map.off('movestart', handleMoveStart);
         };
     }, [map, source]);
 
@@ -110,58 +144,106 @@ function MapZoomControl(props: Props) {
         const nextViewZoom = bound(baseViewZoom + step, map.getMinZoom(), map.getMaxZoom());
 
         targetViewZoomRef.current = nextViewZoom;
-        map.easeTo({ zoom: nextViewZoom });
-    }, [map]);
+        const eventData: ZoomButtonEventData = { fromZoomButton: true };
+        map.easeTo({ zoom: nextViewZoom }, eventData);
+        onZoomButtonClick?.();
+    }, [map, onZoomButtonClick]);
 
-    const mapLoaded = isDefined(map) && isDefined(source) && isDefined(viewZoom);
+    const handleExpandClick = useCallback(() => {
+        setExpanded((prevExpanded) => !prevExpanded);
+    }, []);
 
-    const atMinViewZoom = mapLoaded && viewZoom <= map.getMinZoom();
-    const atMaxViewZoom = mapLoaded && viewZoom >= map.getMaxZoom();
+    useLayoutEffect(() => {
+        const slot = expanded ? modalSlotRef.current : inlineSlotRef.current;
+        slot?.appendChild(mapNode);
+    }, [expanded, mapNode]);
 
-    const tileZoomLabel = mapLoaded
+    const tileZoomLabel = isDefined(source) && isDefined(zoomState?.tileZoom)
         ? getTileZoomLabel(
-            getRasterTileZoom(viewZoom, source.tileSize, source.maxzoom),
-            source.minzoom,
-            source.maxzoom,
+            zoomState.tileZoom,
+            {
+                min: isDefined(savedZoomRange?.minZoom) ? source.minzoom : undefined,
+                max: isDefined(savedZoomRange?.maxZoom) ? source.maxzoom : undefined,
+            },
         )
         : undefined;
 
-    return (
-        <div className={styles.mapZoomControl}>
-            {children}
+    const mapArea = (
+        <div className={_cs(styles.mapArea, expanded && styles.expanded)}>
+            <DefaultMapContainer
+                className={styles.mapContainer}
+                compact={compact}
+            />
             {isDefined(tileZoomLabel) && (
-                <>
-                    <div
-                        className={styles.zoomLabel}
-                        title={tileZoomLabel.title}
-                    >
-                        {tileZoomLabel.label}
-                    </div>
-                    <div className={styles.zoomButtons}>
+                <div
+                    className={styles.zoomLabel}
+                    title={tileZoomLabel.title}
+                >
+                    {tileZoomLabel.label}
+                </div>
+            )}
+            {isDefined(zoomState) && (
+                <div className={styles.controls}>
+                    <div className={styles.controlGroup}>
                         <RawButton
                             name={1}
                             className={styles.button}
                             onClick={handleZoomClick}
-                            disabled={atMaxViewZoom}
+                            disabled={zoomState.atMaxViewZoom}
                             title="Zoom in"
                             aria-label="Zoom in"
                         >
-                            <MdAdd />
+                            <PiPlus />
                         </RawButton>
                         <RawButton
                             name={-1}
                             className={styles.button}
                             onClick={handleZoomClick}
-                            disabled={atMinViewZoom}
+                            disabled={zoomState.atMinViewZoom}
                             title="Zoom out"
                             aria-label="Zoom out"
                         >
-                            <MdRemove />
+                            <PiMinus />
                         </RawButton>
                     </div>
-                </>
+                    <div className={styles.controlGroup}>
+                        <RawButton
+                            name={undefined}
+                            className={styles.button}
+                            onClick={handleExpandClick}
+                            title={expanded ? 'Collapse map' : 'Expand map'}
+                            aria-label={expanded ? 'Collapse map' : 'Expand map'}
+                        >
+                            {expanded ? <PiCornersIn /> : <PiCornersOut />}
+                        </RawButton>
+                    </div>
+                </div>
             )}
         </div>
+    );
+
+    return (
+        <>
+            {createPortal(mapArea, mapNode)}
+            <div ref={inlineSlotRef} />
+            {expanded && (
+                <Modal
+                    size="lg"
+                    onClose={handleExpandClick}
+                    contentClassName={styles.modalContent}
+                    footer={isDefined(expandedFooter) && (
+                        <div className={styles.footer}>
+                            {expandedFooter}
+                        </div>
+                    )}
+                >
+                    <div
+                        ref={modalSlotRef}
+                        className={styles.modalSlot}
+                    />
+                </Modal>
+            )}
+        </>
     );
 }
 

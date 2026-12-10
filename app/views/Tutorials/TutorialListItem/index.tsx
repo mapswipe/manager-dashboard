@@ -8,6 +8,7 @@ import {
     PiCaretDown,
     PiCaretUp,
     PiFlag,
+    PiFolderSimple,
     PiInfo,
     PiMapPin,
     PiUser,
@@ -122,6 +123,24 @@ function TutorialListItem(props: Props) {
                 layout="grid"
                 spacing="sm"
             >
+                <GridLayoutItem columnSpan={2}>
+                    <TextOutput
+                        icon={<PiFolderSimple />}
+                        label="Reference project"
+                        value={(
+                            <SmartLink
+                                route="editProject"
+                                attrs={{ id: project.id }}
+                                withLinkIcon
+                                withoutPadding
+                                spacing="xs"
+                            >
+                                {project.name}
+                            </SmartLink>
+                        )}
+                        withCenterAlign
+                    />
+                </GridLayoutItem>
                 <GridLayoutItem columnSpan={2}>
                     <TextOutput
                         icon={<PiInfo />}

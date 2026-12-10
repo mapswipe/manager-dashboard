@@ -1,16 +1,11 @@
-import { useState } from 'react';
 import { isNotDefined } from '@togglecorp/fujs';
 import { removeNull } from '@togglecorp/toggle-form';
 
-import DefaultMapContainer from '#components/DefaultMapContainer';
-import BaseMap from '#components/domain/BaseMap';
-import GeoJsonAssetMapSource from '#components/domain/GeoJsonAssetMapSource';
-import MapZoomViewSelectInput, { MapZoomViewType } from '#components/domain/MapZoomViewSelectInput';
+import AoiMapPreview from '#components/domain/AoiMapPreview';
 import OverlayTileServerConfigOutput from '#components/domain/OverlayTileServerConfigOutput';
 import RasterTileMapSource from '#components/domain/RasterTileMapSource';
 import RasterTileServerOutput from '#components/domain/RasterTileServerOutput';
 import VectorTileMapSource from '#components/domain/VectorTileMapSource';
-import InlineLayout from '#components/InlineLayout';
 import ListLayout from '#components/ListLayout';
 import ZoomLevelOutput from '#components/ZoomLevelOutput';
 import { ProjectSpecificDetailsQuery } from '#generated/types/graphql';
@@ -25,7 +20,6 @@ function CompletenessDetails(props: Props) {
         data,
         defaultBounds,
     } = props;
-    const [zoomView, setZoomView] = useState<MapZoomViewType>('aoiBounds');
 
     // eslint-disable-next-line no-underscore-dangle
     if (isNotDefined(data) || data.__typename !== 'CompletenessProjectPropertyType') {
@@ -40,29 +34,19 @@ function CompletenessDetails(props: Props) {
                 value={data.zoomLevel}
             />
             <ListLayout layout="grid">
-                <ListLayout layout="block">
-                    <BaseMap baseTileServer={removeNull(data.tileServerProperty)}>
-                        <DefaultMapContainer />
-                        <VectorTileMapSource
-                            tileConfig={removeNull(data.overlayTileServerProperty.vector)}
-                        />
-                        <RasterTileMapSource
-                            tileConfig={removeNull(data.overlayTileServerProperty.raster)}
-                        />
-                        <GeoJsonAssetMapSource
-                            geoJsonAssetId={data.aoiGeometry}
-                            zoomLevel={zoomView === 'zoomLevel' ? tileZ : undefined}
-                            withPadding={zoomView === 'aoiBounds'}
-                            defaultBounds={defaultBounds}
-                        />
-                    </BaseMap>
-                    <InlineLayout withCenteredContent>
-                        <MapZoomViewSelectInput
-                            value={zoomView}
-                            onChange={setZoomView}
-                        />
-                    </InlineLayout>
-                </ListLayout>
+                <AoiMapPreview
+                    baseTileServer={removeNull(data.tileServerProperty)}
+                    aoiGeoJsonAssetId={data.aoiGeometry}
+                    defaultBounds={defaultBounds}
+                    zoomLevel={tileZ}
+                >
+                    <VectorTileMapSource
+                        tileConfig={removeNull(data.overlayTileServerProperty.vector)}
+                    />
+                    <RasterTileMapSource
+                        tileConfig={removeNull(data.overlayTileServerProperty.raster)}
+                    />
+                </AoiMapPreview>
                 <ListLayout layout="block">
                     <RasterTileServerOutput
                         heading="Base tile server"

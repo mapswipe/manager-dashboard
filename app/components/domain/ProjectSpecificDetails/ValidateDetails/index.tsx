@@ -9,10 +9,8 @@ import {
 import { removeNull } from '@togglecorp/toggle-form';
 
 import Container from '#components/Container';
-import DefaultMapContainer from '#components/DefaultMapContainer';
-import BaseMap from '#components/domain/BaseMap';
+import AoiMapPreview from '#components/domain/AoiMapPreview';
 import CustomOptionPreview from '#components/domain/CustomOptionsPreview';
-import GeoJsonAssetMapSource from '#components/domain/GeoJsonAssetMapSource';
 import RasterTileServerOutput from '#components/domain/RasterTileServerOutput';
 import ListLayout from '#components/ListLayout';
 import TextOutput from '#components/TextOutput';
@@ -72,20 +70,14 @@ function ValidateDetails(props: Props) {
             )}
             {data.hasPreImagery && isDefined(data.preEventTileServerProperty) && (
                 <ListLayout layout="grid">
-                    <BaseMap
+                    <AoiMapPreview
                         baseTileServer={preEventTileServer}
                         tileSize={RASTER_TILE_SIZE}
                         withSavedZoomRange
                         disablePan
-                    >
-                        <DefaultMapContainer />
-                        <GeoJsonAssetMapSource
-                            geoJsonAssetId={removeNull(data.objectSource.aoiGeometry)}
-                            defaultBounds={defaultBounds}
-                            zoomLevel={undefined}
-                            withPadding
-                        />
-                    </BaseMap>
+                        aoiGeoJsonAssetId={removeNull(data.objectSource.aoiGeometry)}
+                        defaultBounds={defaultBounds}
+                    />
                     <RasterTileServerOutput
                         heading="Pre-event tile server"
                         value={data.preEventTileServerProperty}
@@ -96,20 +88,14 @@ function ValidateDetails(props: Props) {
                 </ListLayout>
             )}
             <ListLayout layout="grid">
-                <BaseMap
+                <AoiMapPreview
                     baseTileServer={tileServer}
                     tileSize={RASTER_TILE_SIZE}
                     withSavedZoomRange
                     disablePan={data.hasPreImagery}
-                >
-                    <DefaultMapContainer />
-                    <GeoJsonAssetMapSource
-                        geoJsonAssetId={removeNull(data.objectSource.aoiGeometry)}
-                        defaultBounds={defaultBounds}
-                        zoomLevel={undefined}
-                        withPadding
-                    />
-                </BaseMap>
+                    aoiGeoJsonAssetId={removeNull(data.objectSource.aoiGeometry)}
+                    defaultBounds={defaultBounds}
+                />
                 <RasterTileServerOutput
                     heading={data.hasPreImagery ? 'Post-event tile server' : undefined}
                     value={data.tileServerProperty}

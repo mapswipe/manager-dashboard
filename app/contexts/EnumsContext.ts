@@ -49,6 +49,14 @@ export interface EnumsContextProps {
         AllEnumsQuery['enums']['StreetImageProviderEnum'][number]['key'],
         AllEnumsQuery['enums']['StreetImageProviderEnum'][number]
     > | undefined;
+    projectProgressStatusMapping: Record<
+        AllEnumsQuery['enums']['ProjectProgressStatusEnum'][number]['key'],
+        AllEnumsQuery['enums']['ProjectProgressStatusEnum'][number]
+    > | undefined;
+    projectProcessingStatusMapping: Record<
+        AllEnumsQuery['enums']['ProjectProcessingStatusEnum'][number]['key'],
+        AllEnumsQuery['enums']['ProjectProcessingStatusEnum'][number]
+    > | undefined;
 }
 
 export const defaultAllEnumsValue: EnumsContextProps = {
@@ -71,6 +79,8 @@ export const defaultAllEnumsValue: EnumsContextProps = {
     tutorialStatusMapping: undefined,
     firebasePushStatusMapping: undefined,
     streetImageProviderMapping: undefined,
+    projectProgressStatusMapping: undefined,
+    projectProcessingStatusMapping: undefined,
 };
 
 const EnumsContext = createContext<EnumsContextProps>(defaultAllEnumsValue);

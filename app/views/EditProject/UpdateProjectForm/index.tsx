@@ -353,7 +353,7 @@ function UpdateProjectForm(props: Props) {
                     const projectTypeKey = projectTypeToKeyMap[projectData.project.projectType];
 
                     setError({
-                        ...transformErrors,
+                        ...transformedErrors,
                         projectTypeSpecifics: {
                             [projectTypeKey]: transformedErrors.projectTypeSpecifics,
                         },
@@ -369,7 +369,7 @@ function UpdateProjectForm(props: Props) {
                 'Project updated successfully!',
                 { variant: 'success' },
             );
-            setPristine(false);
+            setPristine(true);
         } catch (apolloError) {
             alertCombinedError(apolloError, alert);
         }

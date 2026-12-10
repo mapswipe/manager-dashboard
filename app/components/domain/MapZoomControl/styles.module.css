@@ -1,5 +1,30 @@
-.map-zoom-control {
+.map-node {
+    height: 100%;
+}
+
+.modal-content {
+    flex-grow: 1;
+}
+
+.modal-slot {
+    flex-grow: 1;
+}
+
+.footer {
+    display: flex;
+    justify-content: center;
+}
+
+.map-area {
     position: relative;
+
+    &.expanded {
+        height: 100%;
+
+        .map-container {
+            height: 100%;
+        }
+    }
 
     .zoom-label {
         position: absolute;
@@ -14,11 +39,17 @@
         font-variant-numeric: tabular-nums;
     }
 
-    .zoom-buttons {
+    .controls {
         display: flex;
         position: absolute;
         top: var(--spacing-md);
         right: var(--spacing-md);
+        flex-direction: column;
+        gap: var(--spacing-xs);
+    }
+
+    .control-group {
+        display: flex;
         flex-direction: column;
         border-radius: var(--radius-button-border);
         background-color: var(--color-backdrop);
@@ -41,7 +72,7 @@
         }
 
         &:hover:not(:disabled) {
-            background-color: rgba(255, 255, 255, 0.2);
+            background-color: var(--color-hover-background-on-dark);
         }
     }
 }

@@ -13,12 +13,14 @@ import { removeNull } from '@togglecorp/toggle-form';
 import { type } from 'arktype';
 
 import {
+    getSavedZoomRange,
     type PartialRasterTileServerInputFields,
-    rasterTileServerNameToTileInputKey,
 } from '#components/domain/RasterTileServerInput/schema';
 import TileServerContext from '#contexts/TileServerContext';
 import { RasterTileServerNameEnum } from '#generated/types/graphql';
 import {
+    getRasterSourceMaxZoom,
+    getRasterSourceMinZoom,
     MAP_MAX_VIEWPORT_ZOOM_LEVEL,
     MAP_MIN_VIEWPORT_ZOOM_LEVEL,
     MAPLIBRE_TILE_SIZE,
@@ -37,6 +39,7 @@ const defaultMapOptions: Omit<maplibregl.MapOptions, 'container' | 'style' | 'ch
     boxZoom: false,
     doubleClickZoom: false,
     touchZoomRotate: false,
+    keyboard: false,
     dragRotate: false,
     pitchWithRotate: false,
     touchPitch: false,
@@ -48,6 +51,8 @@ interface Props {
     // NOTE: See RASTER_TILE_SIZE for when to use 256 instead of 512
     tileSize?: number;
     disablePan?: boolean;
+    // Show the tile server credits on the map
+    withAttribution?: boolean;
     // Limit tiles to the zoom range saved on the layer, as the app does for
     // Validate. Without it, tiles are fetched at the map zoom, as the app does
     // for the other project types.
@@ -60,6 +65,7 @@ function BaseMap(props: Props) {
         children,
         tileSize = MAPLIBRE_TILE_SIZE,
         disablePan,
+        withAttribution,
         withSavedZoomRange,
     } = props;
 
@@ -74,14 +80,17 @@ function BaseMap(props: Props) {
     const custom = name === RasterTileServerNameEnum.Custom
         ? baseTileServer?.custom
         : undefined;
+    // NOTE: Callers often pass a new object on every render; a new map style
+    // rebuilds the map and resets its view
+    const customDefined = isDefined(custom);
+    const customUrl = custom?.url;
+    const customCredits = custom?.credits;
 
     const tileUrl = isDefined(name) ? rasterTileServerMapping[name]?.url : undefined;
     const tileCredits = isDefined(name) ? rasterTileServerMapping[name]?.credits : undefined;
-    const zoomRange = isDefined(name) && withSavedZoomRange
-        ? baseTileServer?.[rasterTileServerNameToTileInputKey[name]]
-        : undefined;
-    const minZoom = zoomRange?.minZoom;
-    const maxZoom = zoomRange?.maxZoom;
+    const zoomRange = withSavedZoomRange ? getSavedZoomRange(baseTileServer) : undefined;
+    const minZoom = zoomRange?.minZoom ?? undefined;
+    const maxZoom = zoomRange?.maxZoom ?? undefined;
 
     const baseTileServerDefined = isDefined(baseTileServer);
 
@@ -95,13 +104,13 @@ function BaseMap(props: Props) {
         }
 
         if (name === RasterTileServerNameEnum.Custom) {
-            if (isNotDefined(custom)) {
+            if (!customDefined) {
                 return undefined;
             }
 
             return {
-                url: custom.url,
-                credits: custom.credits,
+                url: customUrl,
+                credits: customCredits,
                 minzoom: minZoom,
                 maxzoom: maxZoom,
             };
@@ -113,7 +122,17 @@ function BaseMap(props: Props) {
             minzoom: minZoom,
             maxzoom: maxZoom,
         };
-    }, [baseTileServerDefined, custom, maxZoom, minZoom, name, tileCredits, tileUrl]);
+    }, [
+        baseTileServerDefined,
+        customDefined,
+        customUrl,
+        customCredits,
+        maxZoom,
+        minZoom,
+        name,
+        tileCredits,
+        tileUrl,
+    ]);
 
     const mapStyle = useMemo(() => {
         if (typeof mapInfo === 'string') {
@@ -144,8 +163,10 @@ function BaseMap(props: Props) {
                     tiles: [standardizeQuadKey(result)],
                     tileSize,
                     attribution: mapInfo.credits ?? '',
-                    minzoom: mapInfo.minzoom ?? null,
-                    maxzoom: mapInfo.maxzoom ?? null,
+                    minzoom: isDefined(mapInfo.minzoom)
+                        ? getRasterSourceMinZoom(mapInfo.minzoom, mapInfo.maxzoom)
+                        : null,
+                    maxzoom: getRasterSourceMaxZoom(mapInfo.maxzoom) ?? null,
                 }),
             },
             layers: [{
@@ -157,10 +178,11 @@ function BaseMap(props: Props) {
         return spec;
     }, [mapInfo, tileSize]);
 
-    const mapOptions = useMemo(() => ({
+    const mapOptions = useMemo((): typeof defaultMapOptions => ({
         ...defaultMapOptions,
         dragPan: !disablePan,
-    }), [disablePan]);
+        attributionControl: withAttribution ? { compact: false } : false,
+    }), [disablePan, withAttribution]);
 
     const mapKey = useMemo(() => (
         // FIXME(frozenhelium): map key is added here

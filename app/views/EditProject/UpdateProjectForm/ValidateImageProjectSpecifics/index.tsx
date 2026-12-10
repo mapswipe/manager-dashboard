@@ -400,7 +400,7 @@ function ValidateProjectSpecifics(props: Props) {
                         Area you sure yout want to remove all of the current images?
                     </div>
                     <div>
-                        Please note that this action is irreversable!
+                        Please note that this action is irreversible!
                     </div>
                 </Modal>
             )}
