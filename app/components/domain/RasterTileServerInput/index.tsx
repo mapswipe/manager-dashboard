@@ -22,9 +22,11 @@ import RadioInput from '#components/RadioInput';
 import TextInput from '#components/TextInput';
 import TileServerContext from '#contexts/TileServerContext';
 import { RasterTileServerNameEnum } from '#generated/types/graphql';
+import { isValidTileUrl } from '#utils/common';
 import { RASTER_TILE_SIZE } from '#utils/geo';
 
 import AoiMapPreview from '../AoiMapPreview';
+import TileCorsErrorWatcher from '../TileCorsErrorWatcher';
 import {
     defaultCustomRasterTileServerValue,
     PartialCommonRasterTileServerConfigFields,
@@ -246,6 +248,15 @@ function RasterTileServerInput(props: Props) {
                         withSavedZoomRange={showZoomRange}
                         aoiGeoJsonAssetId={aoiGeoJsonAssetId}
                         zoomLevel={zoomLevel}
+                        mapOverlay={isDefined(value?.name) && (
+                            value.name !== RasterTileServerNameEnum.Custom
+                            || isValidTileUrl(value.custom?.url)
+                        ) && (
+                            <TileCorsErrorWatcher
+                                sourceId="base-tile-source"
+                                tileUrl={value.custom?.url}
+                            />
+                        )}
                     />
                 )}
             </ListLayout>

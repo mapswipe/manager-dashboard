@@ -63,6 +63,8 @@ interface Props {
     onZoomButtonClick?: () => void;
     // Shown below the map while it is expanded, e.g. the view switch
     expandedFooter?: React.ReactNode;
+    // Drawn on top of the map, e.g. a warning
+    overlay?: React.ReactNode;
 }
 
 // NOTE: Must be rendered as a child of BaseMap to read the map
@@ -72,6 +74,7 @@ function MapZoomControl(props: Props) {
         savedZoomRange,
         onZoomButtonClick,
         expandedFooter,
+        overlay,
     } = props;
 
     const { map, mapStyle } = useContext(MapChildContext);
@@ -174,6 +177,7 @@ function MapZoomControl(props: Props) {
                 className={styles.mapContainer}
                 compact={compact}
             />
+            {overlay}
             {isDefined(tileZoomLabel) && (
                 <div
                     className={styles.zoomLabel}

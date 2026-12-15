@@ -8,9 +8,14 @@ import { type } from 'arktype';
 
 import AoiMapPreview from '#components/domain/AoiMapPreview';
 import { type PartialRasterTileServerInputFields } from '#components/domain/RasterTileServerInput/schema';
+import TileCorsErrorWatcher from '#components/domain/TileCorsErrorWatcher';
 import VectorTileMapSource from '#components/domain/VectorTileMapSource';
 import { vectorTileServerNameToTileInputKey } from '#components/domain/VectorTileServerInput/schema';
-import { ProjectOverlayVectorTileServerConfig } from '#generated/types/graphql';
+import {
+    ProjectOverlayVectorTileServerConfig,
+    VectorTileServerNameEnum,
+} from '#generated/types/graphql';
+import { isValidTileUrl } from '#utils/common';
 
 import { PartialOverlayVectorTileConfigInputFields } from '../schema';
 
@@ -59,6 +64,13 @@ function VectorTilePreview(props: Props) {
             baseTileServer={baseTileServer}
             aoiGeoJsonAssetId={aoiGeometryAssetId}
             zoomLevel={zoomLevel}
+            mapOverlay={vectorTileConfig?.tileServer?.name === VectorTileServerNameEnum.Custom
+                && isValidTileUrl(vectorTileConfig.tileServer.custom?.url) && (
+                <TileCorsErrorWatcher
+                    sourceId={`overlay-source-${vectorTileConfig.tileServer.name}`}
+                    tileUrl={vectorTileConfig.tileServer.custom.url}
+                />
+            )}
         >
             {!(vectorTileConfigValue instanceof type.errors) && (
                 <VectorTileMapSource

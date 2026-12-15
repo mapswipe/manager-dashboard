@@ -38,6 +38,8 @@ interface Props {
     zoomViewState?: MapZoomViewState;
     // Extra map sources and layers, drawn below the AOI outline
     children?: React.ReactNode;
+    // Drawn on top of the map, e.g. a warning
+    mapOverlay?: React.ReactNode;
 }
 
 function AoiMapPreview(props: Props) {
@@ -53,6 +55,7 @@ function AoiMapPreview(props: Props) {
         zoomLevel: zoomLevelFromProps,
         zoomViewState: zoomViewStateFromProps,
         children,
+        mapOverlay,
     } = props;
 
     const ownZoomViewState = useMapZoomView();
@@ -94,6 +97,7 @@ function AoiMapPreview(props: Props) {
                     savedZoomRange={savedZoomRange}
                     onZoomButtonClick={clearZoomViewSelection}
                     expandedFooter={zoomViewSelectInput}
+                    overlay={mapOverlay}
                 />
                 {children}
                 <GeoJsonAssetMapSource

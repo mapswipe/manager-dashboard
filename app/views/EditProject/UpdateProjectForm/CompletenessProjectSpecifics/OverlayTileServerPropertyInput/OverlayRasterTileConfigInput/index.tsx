@@ -1,3 +1,4 @@
+import { isDefined } from '@togglecorp/fujs';
 import {
     getLayerName,
     MapOrder,
@@ -18,9 +19,14 @@ import {
     defaultRasterTileServerInputValue,
     PartialRasterTileServerInputFields,
 } from '#components/domain/RasterTileServerInput/schema';
+import TileCorsErrorWatcher from '#components/domain/TileCorsErrorWatcher';
 import ListLayout from '#components/ListLayout';
 import NumberInput from '#components/NumberInput';
-import { ProjectOverlayRasterTileServerConfig } from '#generated/types/graphql';
+import {
+    ProjectOverlayRasterTileServerConfig,
+    RasterTileServerNameEnum,
+} from '#generated/types/graphql';
+import { isValidTileUrl } from '#utils/common';
 
 import { PartialOverlayRasterTileConfigInputFields } from './schema';
 
@@ -81,6 +87,15 @@ function OverlayRasterTileConfigInput(props: Props) {
                     baseTileServer={baseTileServer}
                     aoiGeoJsonAssetId={aoiGeoJsonAssetId}
                     zoomLevel={zoomLevel}
+                    mapOverlay={isDefined(value?.tileServer?.name) && (
+                        value.tileServer.name !== RasterTileServerNameEnum.Custom
+                        || isValidTileUrl(value.tileServer.custom?.url)
+                    ) && (
+                        <TileCorsErrorWatcher
+                            sourceId={`overlay-raster-source-${value.tileServer.name}`}
+                            tileUrl={value.tileServer.custom?.url}
+                        />
+                    )}
                 >
                     {!(tileConfigValue instanceof type.errors) && (
                         <RasterTileMapSource
