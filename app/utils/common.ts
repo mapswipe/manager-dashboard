@@ -136,6 +136,11 @@ export function imageryUrlCondition(value: string | null | undefined) {
         return undefined;
     }
 
+    // NOTE: http imagery does not load in the mobile app
+    if (!/^https:\/\//i.test(value.trim())) {
+        return 'Imagery url must start with https://, as http:// imagery does not load in the mobile app.';
+    }
+
     if (value.includes('{quad_key}')) {
         return undefined;
     }
