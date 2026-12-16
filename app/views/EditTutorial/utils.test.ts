@@ -291,6 +291,28 @@ describe('transformStreetGeoJson', () => {
         )).toEqual(polygon);
     });
 
+    it('accepts point geometry from the processed tasks', () => {
+        const point = { type: 'Point' as const, coordinates: [14.418853, 50.086067] };
+        const result = transformStreetGeoJson({
+            type: 'FeatureCollection',
+            features: [{
+                type: 'Feature',
+                geometry: point,
+                properties: { screen: 1, reference: 0, id: 'mapillary-123' },
+            }],
+        }, validOptions);
+
+        expect(result.ok).toBe(true);
+        if (!result.ok) {
+            return;
+        }
+
+        const [task] = result.scenarioPages[0].tasks ?? [];
+        expect(JSON.parse(
+            task.projectTypeSpecifics?.street?.geometry ?? '',
+        )).toEqual(point);
+    });
+
     it('rejects numeric ids', () => {
         const result = transformStreetGeoJson(createFeatureCollection([
             { screen: 1, reference: 0, id: 123 },

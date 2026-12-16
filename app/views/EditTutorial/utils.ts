@@ -27,6 +27,10 @@ import { ValidatePropertyInputFields } from './ScenarioPageInput/TaskInput/Valid
 
 const PositionType = type.number.array();
 
+const PointType = type({
+    type: "'Point'",
+    coordinates: PositionType,
+});
 const PolygonType = type({
     type: "'Polygon'",
     coordinates: PositionType.array().array(),
@@ -138,7 +142,8 @@ const CompletenessTutorialGeoJsonType = type({
 const StreetTutorialGeoJsonType = type({
     type: '"FeatureCollection"',
     features: type({
-        geometry: PolygonType.or(MultiPolygonType),
+        // NOTE: street tasks are points, polygons are accepted for already converted files
+        geometry: PointType.or(PolygonType).or(MultiPolygonType),
         properties: StreetFeaturePropertyType,
     }).array(),
 });
