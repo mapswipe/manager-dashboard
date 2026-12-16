@@ -4,7 +4,34 @@ import {
     it,
 } from 'vitest';
 
-import { domainUrlCondition } from './common';
+import {
+    domainUrlCondition,
+    imageryUrlCondition,
+} from './common';
+
+describe('imageryUrlCondition', () => {
+    it.each([
+        undefined,
+        'https://example.com/{z}/{x}/{y}.png',
+        'https://example.com/{z}/{x}/{-y}.png',
+        'https://example.com/{quad_key}.png',
+        'HTTPS://example.com/{z}/{x}/{y}.png',
+    ])('accepts %j', (url) => {
+        expect(imageryUrlCondition(url)).toBeUndefined();
+    });
+
+    it.each([
+        'http://example.com/{z}/{x}/{y}.png',
+        'http://example.com/{quad_key}.png',
+        'example.com/{z}/{x}/{y}.png',
+    ])('rejects %j as it is not https', (url) => {
+        expect(imageryUrlCondition(url)).toMatch(/must start with https:/);
+    });
+
+    it('rejects a url without placeholders', () => {
+        expect(imageryUrlCondition('https://example.com/tile.png')).toMatch(/placeholders/);
+    });
+});
 
 describe('domainUrlCondition', () => {
     it.each([
